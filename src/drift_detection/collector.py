@@ -46,6 +46,28 @@ class DockerExecRunner:
         )
         return completed.stdout
 
+    def verify_lab(self, routers: list[str], lab_name: str) -> list[dict[str, Any]]:
+        """Require running Containerlab nodes with the expected ownership label."""
+        if self.container_prefix != f"clab-{lab_name}":
+            raise ValueError("container prefix differs from policy lab name")
+        names = [f"{self.container_prefix}-{router}" for router in sorted(routers)]
+        result = subprocess.run(self._base_command() + ["inspect", *names],
+            check=True, capture_output=True, text=True, timeout=15)
+        import json
+        containers = json.loads(result.stdout)
+        if len(containers) != len(names):
+            raise ValueError("container inventory is incomplete")
+        metadata = []
+        for name, item in zip(names, containers):
+            if item.get("Name", "").lstrip("/") != name:
+                raise ValueError("container identity mismatch")
+            if item["Config"].get("Labels", {}).get("containerlab") != lab_name:
+                raise ValueError(f"{name} is not owned by the expected Containerlab testbed")
+            if not item["State"]["Running"]:
+                raise ValueError(f"{name} is not running")
+            metadata.append({"name": name, "image": item["Config"]["Image"], "image_id": item["Image"]})
+        return metadata
+
 
 def collect_router(router: str, runner: CommandRunner) -> dict[str, Any]:
     interface_payload = extract_json(

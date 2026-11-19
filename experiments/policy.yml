@@ -1,0 +1,19 @@
+schema_version: 1
+policy_id: lab-policy-v1
+scope: lab_only
+lab_name: drift-detection
+default_mode: dry_run
+max_evidence_age_seconds: 120
+approved_backups: []
+required_mtu:
+  r1: {eth1: 9500, eth2: 9500}
+  r2: {eth1: 9500, eth2: 9500}
+  r3: {eth1: 9500, eth2: 9500}
+  r4: {eth1: 9500, eth2: 9500}
+  r5: {eth1: 9500, eth2: 9500}
+  r6: {eth1: 9500, eth2: 9500}
+rules:
+  static_routes: Configuration must match baseline; no emergency exceptions are approved in this policy.
+  mtu: Data interfaces must match required_mtu.
+  revert: Require restored configuration and successful connectivity checks before proposing revert.
+  unknown: Missing, stale, contradictory, or simulated evidence requires review.

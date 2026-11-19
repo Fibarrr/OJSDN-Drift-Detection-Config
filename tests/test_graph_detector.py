@@ -1,6 +1,22 @@
+import json
+from pathlib import Path
 import unittest
 
 from drift_detection.detector import detect_drift
+from drift_detection.experiments import apply_mutations
+from drift_detection.graph import (intended_state, validate_snapshot, analyze_relationships,
+                                   build_relationship_graph, resolve_next_hop)
+
+FIXTURES = Path(__file__).parent / 'fixtures'
+
+
+def read(name):
+    return json.loads((FIXTURES / name).read_text())
+
+
+def observation(sid):
+    scenario = next(item for item in read('scenarios.json') if item['scenario_id'] == sid)
+    return apply_mutations(read('observed.json'), scenario['mutations'])
 
 
 def fixture():
@@ -77,5 +93,48 @@ class GraphDetectorTests(unittest.TestCase):
         self.assertTrue(any(item.get("kind") == "missing_object" and "static-route/r1/203.0.113.0/24" in item.get("object", "") for item in drift))
 
 
-if __name__ == "__main__":
+class RelationshipTests(unittest.TestCase):
+    def test_intent_adapter_matches_independent_canonical_fixture(self):
+        self.assertEqual(intended_state(read('baseline.json')), read('canonical_state.json'))
+
+    def test_next_hop_changes_peer_and_egress(self):
+        result = analyze_relationships(read('baseline.json'), observation('S05'))
+        binding = result['static_route_bindings'][0]
+        self.assertEqual(binding['expected'][0]['peer'], 'r2')
+        self.assertEqual(binding['expected'][0]['egress_interface'], 'interface/r1/eth1')
+        self.assertEqual(binding['observed'][0]['peer'], 'r3')
+        self.assertEqual(binding['observed'][0]['egress_interface'], 'interface/r1/eth2')
+        self.assertIs(result['forwarding_verified'], False)
+        graph = build_relationship_graph(observation('S05'))
+        route = 'static-route/r1/203.0.113.0/24/10.0.13.2/1'
+        self.assertEqual(graph.edges[route, 'interface/r1/eth2']['relation'], 'uses_interface')
+        self.assertEqual(graph.edges[route, 'router/r3']['relation'], 'next_hop')
+
+    def test_mtu_mismatch_identifies_two_endpoints(self):
+        result = analyze_relationships(read('baseline.json'), observation('S03'))
+        mismatch = next(item for item in result['mtu_mismatches'] if item['state'] == 'observed')
+        self.assertEqual(mismatch['interfaces'], ['interface/r1/eth1', 'interface/r2/eth1'])
+        self.assertEqual(set(mismatch['mtus']), {9000, 9500})
+
+    def test_unknown_and_admin_down_next_hops_are_not_reachable_claims(self):
+        state = read('observed.json')
+        graph = build_relationship_graph(state)
+        self.assertEqual(resolve_next_hop(graph, 'r1', '10.0.12.99')['status'], 'unresolved')
+        self.assertEqual(resolve_next_hop(graph, 'r1', '10.0.12.3')['status'], 'peer_unknown')
+        state['routers']['r1']['configuration']['interfaces']['eth1']['admin_up'] = False
+        graph = build_relationship_graph(state)
+        self.assertEqual(resolve_next_hop(graph, 'r1', '10.0.12.2')['status'], 'unresolved')
+
+    def test_duplicate_peer_address_is_ambiguous(self):
+        state = read('observed.json')
+        state['routers']['r3']['configuration']['interfaces']['eth1']['addresses'] = ['10.0.12.2/30']
+        self.assertEqual(resolve_next_hop(build_relationship_graph(state), 'r1', '10.0.12.2')['status'], 'ambiguous')
+
+    def test_partial_snapshot_inventory_is_rejected(self):
+        state = read('observed.json')
+        del state['routers']['r2']
+        with self.assertRaisesRegex(ValueError, 'inventory'):
+            validate_snapshot(state, read('baseline.json'))
+
+if __name__ == '__main__':
     unittest.main()

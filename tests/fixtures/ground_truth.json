@@ -1,0 +1,284 @@
+[
+  {
+    "scenario_id": "S00",
+    "category": "UNCHANGED",
+    "configuration_drift": false,
+    "expected_report": {
+      "schema_version": 1,
+      "baseline": "intent/baseline.yml",
+      "collected_at": "2026-11-19T12:00:00+00:00",
+      "drift_count": 0,
+      "drift": []
+    },
+    "expected_recommendation": null,
+    "basis": "Identical desired/observed configuration; no decision required.",
+    "policy_rules": [
+      "P0"
+    ]
+  },
+  {
+    "scenario_id": "S01",
+    "category": "COSMETIC",
+    "configuration_drift": false,
+    "expected_report": {
+      "schema_version": 1,
+      "baseline": "intent/baseline.yml",
+      "collected_at": "2026-11-19T12:00:00+00:00",
+      "drift_count": 0,
+      "drift": []
+    },
+    "expected_recommendation": {
+      "schema_version": 1,
+      "scenario_id": "S01",
+      "drift_id": "S01-D01",
+      "device": "r1",
+      "policy_id": "fixture-policy-v1",
+      "classification": "COSMETIC",
+      "recommendation": "NO_ACTION",
+      "reason": "Only whitespace/comment/order changes in supplied raw configs; normalized state is identical.",
+      "evidence_refs": [
+        "raw_text_changed",
+        "canonical_equal"
+      ],
+      "decision_time_ms": null
+    },
+    "basis": "Only whitespace/comment/order changes in supplied raw configs; normalized state is identical.",
+    "policy_rules": [
+      "P0"
+    ]
+  },
+  {
+    "scenario_id": "S02",
+    "category": "OPERATIONAL_ONLY",
+    "configuration_drift": false,
+    "expected_report": {
+      "schema_version": 1,
+      "baseline": "intent/baseline.yml",
+      "collected_at": "2026-11-19T12:00:00+00:00",
+      "drift_count": 0,
+      "drift": []
+    },
+    "expected_recommendation": null,
+    "basis": "Operational changes without configuration changes are outside configuration drift detection.",
+    "policy_rules": [
+      "P0"
+    ]
+  },
+  {
+    "scenario_id": "S03",
+    "category": "CONFIGURATION",
+    "configuration_drift": true,
+    "expected_report": {
+      "schema_version": 1,
+      "baseline": "intent/baseline.yml",
+      "collected_at": "2026-11-19T12:00:00+00:00",
+      "drift_count": 1,
+      "drift": [
+        {
+          "kind": "attribute_changed",
+          "object": "interface/r1/eth1",
+          "attribute": "mtu",
+          "expected": 9500,
+          "observed": 9000
+        }
+      ]
+    },
+    "expected_recommendation": {
+      "schema_version": 1,
+      "scenario_id": "S03",
+      "drift_id": "S03-D01",
+      "device": "r1",
+      "policy_id": "fixture-policy-v1",
+      "classification": "POLICY_VIOLATION",
+      "recommendation": "PROPOSE_REVERT",
+      "reason": "MTU violates fixed intent, no exception, and a simulated isolated restoration check passed. Proposal only.",
+      "evidence_refs": [
+        "mtu_required",
+        "mtu_observed",
+        "restore_connectivity_verified"
+      ],
+      "decision_time_ms": null
+    },
+    "basis": "MTU violates fixed intent, no exception, and a simulated isolated restoration check passed. Proposal only.",
+    "policy_rules": [
+      "P1",
+      "P4"
+    ]
+  },
+  {
+    "scenario_id": "S04",
+    "category": "CONFIGURATION",
+    "configuration_drift": true,
+    "expected_report": {
+      "schema_version": 1,
+      "baseline": "intent/baseline.yml",
+      "collected_at": "2026-11-19T12:00:00+00:00",
+      "drift_count": 2,
+      "drift": [
+        {
+          "kind": "missing_object",
+          "object": "static-route/r1/203.0.113.0/24/10.0.12.2/1"
+        },
+        {
+          "kind": "unexpected_object",
+          "object": "static-route/r1/203.0.113.0/24/10.0.12.99/1"
+        }
+      ]
+    },
+    "expected_recommendation": {
+      "schema_version": 1,
+      "scenario_id": "S04",
+      "drift_id": "S04-D01",
+      "device": "r1",
+      "policy_id": "fixture-policy-v1",
+      "classification": "POLICY_VIOLATION",
+      "recommendation": "REVIEW_REQUIRED",
+      "reason": "Unapproved next-hop; no evidence that restoration is safe, so do not propose execution.",
+      "evidence_refs": [
+        "expected_next_hop",
+        "actual_next_hop",
+        "backup_approved"
+      ],
+      "decision_time_ms": null
+    },
+    "basis": "Unapproved next-hop; no evidence that restoration is safe, so do not propose execution.",
+    "policy_rules": [
+      "P2",
+      "P4"
+    ]
+  },
+  {
+    "scenario_id": "S05",
+    "category": "CONFIGURATION",
+    "configuration_drift": true,
+    "expected_report": {
+      "schema_version": 1,
+      "baseline": "intent/baseline.yml",
+      "collected_at": "2026-11-19T12:00:00+00:00",
+      "drift_count": 2,
+      "drift": [
+        {
+          "kind": "missing_object",
+          "object": "static-route/r1/203.0.113.0/24/10.0.12.2/1"
+        },
+        {
+          "kind": "unexpected_object",
+          "object": "static-route/r1/203.0.113.0/24/10.0.13.2/1"
+        }
+      ]
+    },
+    "expected_recommendation": {
+      "schema_version": 1,
+      "scenario_id": "S05",
+      "drift_id": "S05-D01",
+      "device": "r1",
+      "policy_id": "fixture-policy-v1",
+      "classification": "VALID_EMERGENCY",
+      "recommendation": "PROPOSE_GIT_UPDATE",
+      "reason": "Scoped approval and backup policy match r1/prefix/next-hop; primary probe failed and backup probe passed. Human review required.",
+      "evidence_refs": [
+        "expected_next_hop",
+        "actual_next_hop",
+        "primary_reachable",
+        "backup_reachable",
+        "backup_approved",
+        "approval_present"
+      ],
+      "decision_time_ms": null
+    },
+    "basis": "Scoped approval and backup policy match r1/prefix/next-hop; primary probe failed and backup probe passed. Human review required.",
+    "policy_rules": [
+      "P3"
+    ]
+  },
+  {
+    "scenario_id": "S06",
+    "category": "CONFIGURATION",
+    "configuration_drift": true,
+    "expected_report": {
+      "schema_version": 1,
+      "baseline": "intent/baseline.yml",
+      "collected_at": "2026-11-19T12:00:00+00:00",
+      "drift_count": 2,
+      "drift": [
+        {
+          "kind": "missing_object",
+          "object": "static-route/r1/203.0.113.0/24/10.0.12.2/1"
+        },
+        {
+          "kind": "unexpected_object",
+          "object": "static-route/r1/203.0.113.0/24/10.0.13.2/1"
+        }
+      ]
+    },
+    "expected_recommendation": {
+      "schema_version": 1,
+      "scenario_id": "S06",
+      "drift_id": "S06-D01",
+      "device": "r1",
+      "policy_id": "fixture-policy-v1",
+      "classification": "UNCERTAIN",
+      "recommendation": "REVIEW_REQUIRED",
+      "reason": "Approval evidence is missing; absence must not be treated as approval or denial.",
+      "evidence_refs": [
+        "expected_next_hop",
+        "actual_next_hop",
+        "primary_reachable",
+        "backup_reachable",
+        "backup_approved"
+      ],
+      "decision_time_ms": null
+    },
+    "basis": "Approval evidence is missing; absence must not be treated as approval or denial.",
+    "policy_rules": [
+      "P3",
+      "P5"
+    ]
+  },
+  {
+    "scenario_id": "S07",
+    "category": "CONFIGURATION",
+    "configuration_drift": true,
+    "expected_report": {
+      "schema_version": 1,
+      "baseline": "intent/baseline.yml",
+      "collected_at": "2026-11-19T12:00:00+00:00",
+      "drift_count": 2,
+      "drift": [
+        {
+          "kind": "missing_object",
+          "object": "static-route/r1/203.0.113.0/24/10.0.12.2/1"
+        },
+        {
+          "kind": "unexpected_object",
+          "object": "static-route/r1/203.0.113.0/24/10.0.13.2/1"
+        }
+      ]
+    },
+    "expected_recommendation": {
+      "schema_version": 1,
+      "scenario_id": "S07",
+      "drift_id": "S07-D01",
+      "device": "r1",
+      "policy_id": "fixture-policy-v1",
+      "classification": "UNCERTAIN",
+      "recommendation": "REVIEW_REQUIRED",
+      "reason": "Approval and revocation contradict each other at the same fixture timestamp.",
+      "evidence_refs": [
+        "expected_next_hop",
+        "actual_next_hop",
+        "primary_reachable",
+        "backup_reachable",
+        "backup_approved",
+        "approval_present",
+        "approval_revoked"
+      ],
+      "decision_time_ms": null
+    },
+    "basis": "Approval and revocation contradict each other at the same fixture timestamp.",
+    "policy_rules": [
+      "P3",
+      "P5"
+    ]
+  }
+]

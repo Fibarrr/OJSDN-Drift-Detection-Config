@@ -1,0 +1,7 @@
+{
+  "scenario_id": "static-route-add",
+  "operation": "add_static_route",
+  "device": "r1",
+  "route": {"prefix": "10.255.0.3/32", "next_hop": "10.0.12.2", "distance": 1},
+  "probe_target": "10.255.0.3"
+}

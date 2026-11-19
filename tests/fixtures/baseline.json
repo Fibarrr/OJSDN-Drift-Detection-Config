@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "management_interface": "eth0",
+  "ospf": {
+    "area": "0.0.0.0",
+    "passive_interfaces": [
+      "lo"
+    ]
+  },
+  "routers": {
+    "r1": {
+      "router_id": "10.255.0.1",
+      "interfaces": {
+        "lo": {
+          "addresses": [
+            "10.255.0.1/32"
+          ],
+          "admin_up": true,
+          "mtu": 65536
+        },
+        "eth1": {
+          "addresses": [
+            "10.0.12.1/30"
+          ],
+          "admin_up": true,
+          "mtu": 9500
+        },
+        "eth2": {
+          "addresses": [
+            "10.0.13.1/30"
+          ],
+          "admin_up": true,
+          "mtu": 9500
+        }
+      },
+      "static_routes": [
+        {
+          "prefix": "203.0.113.0/24",
+          "next_hop": "10.0.12.2",
+          "distance": 1
+        }
+      ],
+      "ospf": {
+        "networks": [
+          "10.0.12.0/30",
+          "10.0.13.0/30",
+          "10.255.0.1/32"
+        ]
+      }
+    },
+    "r2": {
+      "router_id": "10.255.0.2",
+      "interfaces": {
+        "lo": {
+          "addresses": [
+            "10.255.0.2/32"
+          ],
+          "admin_up": true,
+          "mtu": 65536
+        },
+        "eth1": {
+          "addresses": [
+            "10.0.12.2/30"
+          ],
+          "admin_up": true,
+          "mtu": 9500
+        },
+        "eth2": {
+          "addresses": [
+            "10.0.23.1/30"
+          ],
+          "admin_up": true,
+          "mtu": 9500
+        }
+      },
+      "static_routes": [],
+      "ospf": {
+        "networks": [
+          "10.0.12.0/30",
+          "10.0.23.0/30",
+          "10.255.0.2/32"
+        ]
+      }
+    },
+    "r3": {
+      "router_id": "10.255.0.3",
+      "interfaces": {
+        "lo": {
+          "addresses": [
+            "10.255.0.3/32"
+          ],
+          "admin_up": true,
+          "mtu": 65536
+        },
+        "eth1": {
+          "addresses": [
+            "10.0.13.2/30"
+          ],
+          "admin_up": true,
+          "mtu": 9500
+        },
+        "eth2": {
+          "addresses": [
+            "10.0.23.2/30"
+          ],
+          "admin_up": true,
+          "mtu": 9500
+        }
+      },
+      "static_routes": [],
+      "ospf": {
+        "networks": [
+          "10.0.13.0/30",
+          "10.0.23.0/30",
+          "10.255.0.3/32"
+        ]
+      }
+    }
+  }
+}

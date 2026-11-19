@@ -9,6 +9,26 @@ from drift_detection.parsers import (
 
 
 class ParserTests(unittest.TestCase):
+    def test_bracketed_flags_and_unknown_mtu_are_preserved(self):
+        parsed = normalize_interfaces({"eth1": {"flags": "<UP,BROADCAST,LOWER_UP>", "ipAddresses": []}})
+        self.assertTrue(parsed["eth1"]["admin_up"])
+        self.assertTrue(parsed["eth1"]["oper_up"])
+        self.assertIsNone(parsed["eth1"]["mtu"])
+
+    def test_missing_status_is_not_invented(self):
+        with self.assertRaisesRegex(ValueError, "missing administrative"):
+            normalize_interfaces({"eth1": {"mtu": 1500}})
+
+    def test_unsupported_static_route_is_not_silently_dropped(self):
+        for line in ("ip route vrf blue 203.0.113.0/24 10.0.0.2",
+                     "ip route 203.0.113.0/24 10.0.0.2 tag 10"):
+            with self.subTest(line=line), self.assertRaises(ValueError):
+                parse_running_config(line)
+
+    def test_numeric_ospf_area_is_normalized(self):
+        config = parse_running_config("router ospf\n network 10.0.0.0/30 area 0\n")
+        self.assertEqual(config["ospf"]["networks"], [{"prefix": "10.0.0.0/30", "area": "0.0.0.0"}])
+
     def test_json_extractor_ignores_vtysh_warning(self):
         self.assertEqual(extract_json("% warning\n{\"eth1\": {\"mtu\": 1500}}"), {"eth1": {"mtu": 1500}})
 

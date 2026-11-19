@@ -1,0 +1,584 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ojsdn:contracts:v1",
+  "title": "OJSDN module contracts version 1",
+  "oneOf": [
+    {"$ref": "#/$defs/canonical_state"},
+    {"$ref": "#/$defs/drift_report"},
+    {"$ref": "#/$defs/decision_context"},
+    {"$ref": "#/$defs/recommendation"}
+  ],
+  "$defs": {
+    "interface": {
+      "type": "object",
+      "properties": {
+        "addresses": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "ipv4-interface"
+          },
+          "uniqueItems": true
+        },
+        "admin_up": {
+          "type": "boolean"
+        },
+        "mtu": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 65536
+        }
+      },
+      "required": [
+        "addresses",
+        "admin_up",
+        "mtu"
+      ],
+      "additionalProperties": false
+    },
+    "static_route": {
+      "type": "object",
+      "properties": {
+        "prefix": {
+          "type": "string",
+          "format": "ipv4-prefix"
+        },
+        "next_hop": {
+          "type": "string",
+          "format": "ipv4"
+        },
+        "distance": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 255
+        }
+      },
+      "required": [
+        "prefix",
+        "next_hop",
+        "distance"
+      ],
+      "additionalProperties": false
+    },
+    "ospf": {
+      "type": "object",
+      "properties": {
+        "router_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "ipv4"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "networks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "prefix": {
+                "type": "string",
+                "format": "ipv4-prefix"
+              },
+              "area": {
+                "type": "string",
+                "format": "ipv4"
+              }
+            },
+            "required": [
+              "prefix",
+              "area"
+            ],
+            "additionalProperties": false
+          },
+          "uniqueItems": true
+        },
+        "passive_interfaces": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "router_id",
+        "networks",
+        "passive_interfaces"
+      ],
+      "additionalProperties": false
+    },
+    "configuration": {
+      "type": "object",
+      "properties": {
+        "interfaces": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[A-Za-z0-9_.:-]+$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/interface"
+          }
+        },
+        "static_routes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/static_route"
+          },
+          "uniqueItems": true
+        },
+        "ospf": {
+          "$ref": "#/$defs/ospf"
+        }
+      },
+      "required": [
+        "interfaces",
+        "static_routes",
+        "ospf"
+      ],
+      "additionalProperties": false
+    },
+    "operational_route": {
+      "type": "object",
+      "properties": {
+        "prefix": {
+          "type": "string",
+          "format": "ipv4-prefix"
+        },
+        "protocol": {
+          "type": "string",
+          "minLength": 1
+        },
+        "selected": {
+          "type": "boolean"
+        },
+        "installed": {
+          "type": "boolean"
+        },
+        "next_hops": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "ip": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "ipv4"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "interface": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1
+              }
+            },
+            "required": [
+              "ip",
+              "interface"
+            ],
+            "additionalProperties": false
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "prefix",
+        "protocol",
+        "selected",
+        "installed",
+        "next_hops"
+      ],
+      "additionalProperties": false
+    },
+    "operational": {
+      "type": "object",
+      "properties": {
+        "interface_status": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[A-Za-z0-9_.:-]+$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "oper_up": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "oper_up"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "routing_table": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/operational_route"
+          }
+        }
+      },
+      "required": [
+        "interface_status",
+        "routing_table"
+      ],
+      "additionalProperties": false
+    },
+    "canonical_state": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "collected_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "routers": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[A-Za-z0-9_.:-]+$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "configuration": {
+                "$ref": "#/$defs/configuration"
+              },
+              "operational": {
+                "$ref": "#/$defs/operational"
+              }
+            },
+            "required": [
+              "configuration",
+              "operational"
+            ],
+            "additionalProperties": false
+          },
+          "minProperties": 1
+        }
+      },
+      "required": [
+        "schema_version",
+        "collected_at",
+        "routers"
+      ],
+      "additionalProperties": false
+    },
+    "drift_item": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "enum": [
+                "missing_object",
+                "unexpected_object"
+              ]
+            },
+            "object": {
+              "type": "string",
+              "pattern": "^(router/[^/]+|interface/[^/]+/[^/]+|static-route/[^/]+/[^/]+/[0-9]+/[^/]+/[0-9]+)$"
+            }
+          },
+          "required": [
+            "kind",
+            "object"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "attribute_changed"
+            },
+            "object": {
+              "type": "string",
+              "pattern": "^(router/[^/]+|interface/[^/]+/[^/]+|static-route/[^/]+/[^/]+/[0-9]+/[^/]+/[0-9]+)$"
+            },
+            "attribute": {
+              "type": "string",
+              "minLength": 1
+            },
+            "expected": {},
+            "observed": {}
+          },
+          "required": [
+            "kind",
+            "object",
+            "attribute",
+            "expected",
+            "observed"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "enum": [
+                "missing_relationship",
+                "unexpected_relationship"
+              ]
+            },
+            "objects": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^(router/[^/]+|interface/[^/]+/[^/]+|static-route/[^/]+/[^/]+/[0-9]+/[^/]+/[0-9]+)$"
+              },
+              "minItems": 2,
+              "maxItems": 2,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "kind",
+            "objects"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "drift_report": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "baseline": {
+          "type": "string",
+          "minLength": 1
+        },
+        "collected_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "drift_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "drift": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/drift_item"
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "schema_version",
+        "baseline",
+        "collected_at",
+        "drift_count",
+        "drift"
+      ],
+      "additionalProperties": false
+    },
+    "evidence": {
+      "type": "object",
+      "properties": {
+        "value": {},
+        "source": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "enum": [
+                "GIT_CONFIG",
+                "FRR_CONFIG",
+                "RIB",
+                "FIB",
+                "INTERFACE_STATUS",
+                "PROBE",
+                "APPROVAL_RECORD",
+                "POLICY",
+                "GRAPH_ANALYSIS"
+              ]
+            },
+            "ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "simulated": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "kind",
+            "ref",
+            "simulated"
+          ],
+          "additionalProperties": false
+        },
+        "observed_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "value",
+        "source",
+        "observed_at"
+      ],
+      "additionalProperties": false
+    },
+    "decision_context": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "scenario_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "drift_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "device": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:-]+$"
+        },
+        "policy_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "drift_report": {
+          "$ref": "#/$defs/drift_report"
+        },
+        "evidence": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[A-Za-z0-9_.:-]+$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/evidence"
+          }
+        }
+      },
+      "required": [
+        "schema_version",
+        "scenario_id",
+        "drift_id",
+        "device",
+        "policy_id",
+        "drift_report",
+        "evidence"
+      ],
+      "additionalProperties": false
+    },
+    "recommendation": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "scenario_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "drift_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "device": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:-]+$"
+        },
+        "policy_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "classification": {
+          "enum": [
+            "COSMETIC",
+            "VALID_EMERGENCY",
+            "POLICY_VIOLATION",
+            "UNCERTAIN"
+          ]
+        },
+        "recommendation": {
+          "enum": [
+            "NO_ACTION",
+            "PROPOSE_GIT_UPDATE",
+            "PROPOSE_REVERT",
+            "REVIEW_REQUIRED"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "decision_time_ms": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        }
+      },
+      "required": [
+        "schema_version",
+        "scenario_id",
+        "drift_id",
+        "device",
+        "policy_id",
+        "classification",
+        "recommendation",
+        "reason",
+        "evidence_refs",
+        "decision_time_ms"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

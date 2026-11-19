@@ -1,0 +1,128 @@
+[
+  {
+    "scenario_id": "S00",
+    "mutations": []
+  },
+  {
+    "scenario_id": "S01",
+    "mutations": []
+  },
+  {
+    "scenario_id": "S02",
+    "mutations": [
+      {
+        "path": [
+          "routers",
+          "r1",
+          "operational",
+          "interface_status",
+          "eth1",
+          "oper_up"
+        ],
+        "value": false
+      },
+      {
+        "path": [
+          "routers",
+          "r1",
+          "operational",
+          "routing_table"
+        ],
+        "value": [
+          {
+            "prefix": "10.255.0.3/32",
+            "protocol": "ospf",
+            "selected": true,
+            "installed": true,
+            "next_hops": [
+              {
+                "ip": "10.0.13.2",
+                "interface": "eth2"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "scenario_id": "S03",
+    "mutations": [
+      {
+        "path": [
+          "routers",
+          "r1",
+          "configuration",
+          "interfaces",
+          "eth1",
+          "mtu"
+        ],
+        "value": 9000
+      }
+    ]
+  },
+  {
+    "scenario_id": "S04",
+    "mutations": [
+      {
+        "path": [
+          "routers",
+          "r1",
+          "configuration",
+          "static_routes",
+          0,
+          "next_hop"
+        ],
+        "value": "10.0.12.99"
+      }
+    ]
+  },
+  {
+    "scenario_id": "S05",
+    "mutations": [
+      {
+        "path": [
+          "routers",
+          "r1",
+          "configuration",
+          "static_routes",
+          0,
+          "next_hop"
+        ],
+        "value": "10.0.13.2"
+      }
+    ]
+  },
+  {
+    "scenario_id": "S06",
+    "mutations": [
+      {
+        "path": [
+          "routers",
+          "r1",
+          "configuration",
+          "static_routes",
+          0,
+          "next_hop"
+        ],
+        "value": "10.0.13.2"
+      }
+    ]
+  },
+  {
+    "scenario_id": "S07",
+    "mutations": [
+      {
+        "path": [
+          "routers",
+          "r1",
+          "configuration",
+          "static_routes",
+          0,
+          "next_hop"
+        ],
+        "value": "10.0.13.2"
+      }
+    ]
+  }
+]

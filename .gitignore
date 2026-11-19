@@ -1,11 +1,18 @@
+# Python environment and bytecode
 .venv/
 __pycache__/
 *.py[cod]
 *.egg-info/
+
+# Build and test output
+/build/
+/dist/
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Experiment output and generated Containerlab files
 artifacts/
-topology/clab-drift-detection/.state.clab.yaml
-topology/clab-drift-detection/.tls/
-topology/clab-drift-detection/authorized_keys
-topology/clab-drift-detection/ansible-inventory.yml
-topology/clab-drift-detection/nornir-simple-inventory.yml
-topology/clab-drift-detection/topology-data.json
+/topology/clab-*/

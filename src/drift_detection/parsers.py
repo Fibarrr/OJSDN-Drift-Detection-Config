@@ -31,16 +31,21 @@ def normalize_interfaces(payload: dict[str, Any]) -> dict[str, dict[str, Any]]:
             if ":" not in str(item.get("address", ""))
         )
         admin = raw.get("administrativeStatus")
+        flags = set(re.findall(r"[A-Z_]+", str(raw.get("flags", ""))))
         if admin is None:
-            admin = "up" if "UP" in str(raw.get("flags", "")).split(",") else "down"
+            if not flags:
+                raise ValueError(f"interface {name} is missing administrative status/flags")
+            admin = "up" if "UP" in flags else "down"
         oper = raw.get("operationalStatus")
         if oper is None:
-            oper = "up" if "LOWER_UP" in str(raw.get("flags", "")) else "down"
+            if not flags:
+                raise ValueError(f"interface {name} is missing operational status/flags")
+            oper = "up" if "LOWER_UP" in flags else "down"
         result[name] = {
             "addresses": addresses,
             "admin_up": str(admin).lower() == "up",
             "oper_up": str(oper).lower() == "up",
-            "mtu": int(raw.get("mtu", 0)),
+            "mtu": int(raw["mtu"]) if raw.get("mtu") is not None else None,
         }
     return dict(sorted(result.items()))
 
@@ -78,7 +83,7 @@ def normalize_operational_routes(payload: dict[str, Any]) -> list[dict[str, Any]
     return sorted(routes, key=lambda item: (item["prefix"], item["protocol"], item["next_hops"][0]["ip"] if item["next_hops"] else ""))
 
 
-_STATIC_ROUTE = re.compile(r"^ip route (?:vrf \S+ )?(\S+) (\S+)(?: (\d+))?(?: tag \d+)?$")
+_STATIC_ROUTE = re.compile(r"^ip route (\S+) (\S+)(?: (\d+))?$")
 _OSPF_NETWORK = re.compile(r"^network (\S+(?: \S+)?) area (\S+)$")
 
 
@@ -105,6 +110,10 @@ def parse_running_config(text: str) -> dict[str, Any]:
         line = raw_line.strip()
         if not line or line.startswith("!"):
             continue
+        if line in {"exit", "end", "exit-vrf"}:
+            in_ospf = False
+            current_interface = None
+            continue
         if line.startswith("router "):
             in_ospf = line == "router ospf"
             current_interface = None
@@ -115,6 +124,8 @@ def parse_running_config(text: str) -> dict[str, Any]:
             continue
         if line.startswith("ip route "):
             match = _STATIC_ROUTE.match(line)
+            if not match:
+                raise ValueError(f"unsupported static route syntax: {line}")
             if match:
                 prefix, next_hop, distance = match.groups()
                 routes.add(
@@ -138,7 +149,7 @@ def parse_running_config(text: str) -> dict[str, Any]:
             if match:
                 network_text, area = match.groups()
                 network = _normalize_ospf_network(network_text)
-                networks.add((network, area))
+                networks.add((network, str(ipaddress.IPv4Address(int(area) if area.isdecimal() else area))))
 
     return {
         "static_routes": [
