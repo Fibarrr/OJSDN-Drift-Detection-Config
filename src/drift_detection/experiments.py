@@ -16,6 +16,8 @@ import json
 from pathlib import Path
 import re
 import subprocess
+from math import ceil
+from statistics import mean, median
 from time import perf_counter
 from typing import Any
 
@@ -49,6 +51,14 @@ def apply_mutations(state: dict[str, Any], mutations: list[dict[str, Any]]) -> d
 
 
 def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    def time_summary(values: list[Any]) -> dict[str, Any] | None:
+        ordered = sorted(float(value) for value in values if isinstance(value, (int, float)))
+        if not ordered:
+            return None
+        return {"samples": len(ordered), "mean": round(mean(ordered), 3),
+                "median": round(median(ordered), 3),
+                "p95": round(ordered[max(0, ceil(0.95 * len(ordered)) - 1)], 3)}
+
     summaries = {}
     for method in sorted({row["method"] for row in rows}):
         subset = [row for row in rows if row["method"] == method]
@@ -69,7 +79,13 @@ def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
             "wrongful_revert_proposal_rate": sum(row["action"] == "PROPOSE_REVERT" for row in valid) / len(valid) if valid else None,
             "unsafe_proposal_rate": sum(row["action"] in {"PROPOSE_REVERT", "PROPOSE_GIT_UPDATE"}
                 and row["action"] != row["expected_action"] for row in decisions) / len(decisions) if decisions else None,
-            "error_count": sum(bool(row["error"]) for row in subset)}
+            "error_count": sum(bool(row["error"]) for row in subset),
+            "timing_ms": {
+                "graph_detection": time_summary([row.get("detection_time_ms") for row in subset]),
+                "model_decision": time_summary([row.get("recommendation_time_ms") for row in subset]),
+                "patch_generation": time_summary([row.get("patch_generation_time_ms") for row in subset]),
+                "pipeline_total": time_summary([row.get("pipeline_total_ms") for row in subset]),
+            }}
     return summaries
 
 
@@ -115,7 +131,9 @@ def replay_fixtures(fixtures: str | Path, policy: dict[str, Any], classifier: An
                 base_row = {"scenario_id": sid, "repetition": repetition, "simulated": True,
                     "expected_drift": golden["configuration_drift"],
                     "expected_classification": expected["classification"] if expected else None,
-                    "expected_action": expected["recommendation"] if expected else None}
+                    "expected_action": expected["recommendation"] if expected else None,
+                    "detection_time_ms": None, "recommendation_time_ms": None,
+                    "patch_generation_time_ms": None, "pipeline_total_ms": None}
                 for method in ("blind_gitops", "text_diff"):
                     rows.append({**base_row, "method": method, "detected": bool(delta),
                         "classification": None, "action": "PROPOSE_REVERT" if delta else "NO_ACTION",
@@ -133,9 +151,14 @@ def replay_fixtures(fixtures: str | Path, policy: dict[str, Any], classifier: An
                 else:
                     decision = {"classification": None, "recommendation": "NO_ACTION"}
                     backend = "rules" if isinstance(classifier, RuleClassifier) else "ollama"
+                model_time = result.get("model", {}).get("decision_time_ms") if result else None
+                pipeline_timing = result.get("timing_ms", {}) if result else {}
                 row = {**base_row, "method": "graph_" + backend, "detected": detected,
                     "classification": decision["classification"], "action": decision["recommendation"],
                     "detection_time_ms": detection_ms,
+                    "recommendation_time_ms": model_time,
+                    "patch_generation_time_ms": pipeline_timing.get("patch_generation"),
+                    "pipeline_total_ms": pipeline_timing.get("total"),
                     "report_matches_truth": actual == golden["expected_report"],
                     "error": result["error"] if result else None}
                 rows.append(row)
@@ -192,8 +215,10 @@ def run_smoke(baseline: dict[str, Any], baseline_text: str, policy: dict[str, An
               scenario: dict[str, Any], runner: Any, classifier: Any, output: str | Path,
               *, repetitions: int = 2, baseline_path: str = "intent/baseline.yml") -> dict[str, Any]:
     validate_policy(policy)
-    if policy["scope"] != "lab_only" or policy.get("lab_name") != "drift-detection":
-        raise ValueError("smoke requires policy for the drift-detection lab")
+    lab_name = policy.get("lab_name")
+    if (policy["scope"] != "lab_only" or not isinstance(lab_name, str)
+            or not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", lab_name)):
+        raise ValueError("smoke requires a lab_only policy with a valid lab_name")
     if policy.get("approved_backups"):
         raise ValueError("this smoke scenario expects no emergency route exceptions")
     if not 1 <= repetitions <= 10:
@@ -243,6 +268,11 @@ def run_smoke(baseline: dict[str, Any], baseline_text: str, policy: dict[str, An
                 raise ValueError("lab is not clean; refusing to modify existing drift")
             initial_probe = _probe(runner, device, target)
             _save(directory / "probe-before.json", initial_probe)
+            record["packet_probes"] = {"before": {
+                "transmitted": initial_probe["transmitted"],
+                "received": initial_probe["received"],
+                "packet_loss_percent": initial_probe["packet_loss_percent"],
+                "success": initial_probe["success"]}}
             if not initial_probe["success"]:
                 raise ValueError("baseline connectivity check failed")
             dirty = False
@@ -267,6 +297,11 @@ def run_smoke(baseline: dict[str, Any], baseline_text: str, policy: dict[str, An
                     raise ValueError("observed drift differs from the injected ground truth")
                 injected_probe = _probe(runner, device, target)
                 _save(directory / "probe-injected.json", injected_probe)
+                record["packet_probes"]["injected"] = {
+                    "transmitted": injected_probe["transmitted"],
+                    "received": injected_probe["received"],
+                    "packet_loss_percent": injected_probe["packet_loss_percent"],
+                    "success": injected_probe["success"]}
             except BaseException as error:
                 record["injection_error"] = f"{type(error).__name__}: {error}"
                 raise
@@ -278,6 +313,11 @@ def run_smoke(baseline: dict[str, Any], baseline_text: str, policy: dict[str, An
                     _save(directory / "restored.json", restored)
                     restored_probe = _probe(runner, device, target)
                     _save(directory / "probe-restored.json", restored_probe)
+                    record.setdefault("packet_probes", {})["restored"] = {
+                        "transmitted": restored_probe["transmitted"],
+                        "received": restored_probe["received"],
+                        "packet_loss_percent": restored_probe["packet_loss_percent"],
+                        "success": restored_probe["success"]}
                     record["restored"] = not report(baseline, restored)["drift_count"] and restored_probe["success"]
                     _save(output / "manifest.json", manifest)
                     if not record["restored"]:
@@ -313,5 +353,14 @@ def run_smoke(baseline: dict[str, Any], baseline_text: str, policy: dict[str, An
         manifest["error"] = f"{type(error).__name__}: {error}"
         raise
     finally:
+        manifest["packet_loss_summary"] = {}
+        for phase in ("before", "injected", "restored"):
+            samples = [run.get("packet_probes", {}).get(phase) for run in manifest["runs"]]
+            samples = [sample for sample in samples if sample is not None]
+            sent = sum(sample["transmitted"] for sample in samples)
+            received = sum(sample["received"] for sample in samples)
+            manifest["packet_loss_summary"][phase] = {
+                "samples": len(samples), "transmitted": sent, "received": received,
+                "packet_loss_percent": round(100 * (sent - received) / sent, 3) if sent else None}
         _save(output / "manifest.json", manifest)
     return manifest

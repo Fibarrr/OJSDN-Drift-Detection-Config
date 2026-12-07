@@ -1,5 +1,9 @@
 
-name: drift-detection
+name: drift-detection-tubes
+
+mgmt:
+  network: clab-drift-detection-tubes
+  ipv4-subnet: 172.29.250.0/24
 
 topology:
   nodes:

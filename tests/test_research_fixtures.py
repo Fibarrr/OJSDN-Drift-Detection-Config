@@ -1,0 +1,52 @@
+from collections import Counter
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+import yaml
+
+from drift_detection.experiments import RuleClassifier, replay_fixtures
+
+ROOT = Path(__file__).resolve().parents[1]
+FIXTURES = ROOT / "experiments" / "research-fixtures"
+
+
+class ResearchFixtureTests(unittest.TestCase):
+    def test_catalog_has_40_cases_and_expected_families(self):
+        scenarios = json.loads((FIXTURES / "scenarios.json").read_text(encoding="utf-8"))
+        truth = json.loads((FIXTURES / "ground_truth.json").read_text(encoding="utf-8"))
+        manifest = json.loads((FIXTURES / "generation_manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(scenarios), 40)
+        self.assertEqual(len(truth), 40)
+        self.assertEqual({row["scenario_id"] for row in scenarios},
+                         {row["scenario_id"] for row in truth})
+        self.assertEqual(manifest["families"], {
+            "mtu-policy-violation": 12,
+            "interface-address-drift": 6,
+            "ospf-configuration-drift": 4,
+            "bgp-local-preference": 4,
+            "access-list-change": 4,
+            "operational-only": 2,
+        })
+        self.assertEqual(Counter(row["category"] for row in truth), {
+            "CONFIGURATION": 35,
+            "OPERATIONAL_ONLY": 3,
+            "COSMETIC": 1,
+            "UNCHANGED": 1,
+        })
+
+    def test_graph_rules_match_all_expanded_fixture_reports(self):
+        policy = yaml.safe_load((FIXTURES / "policy.yml").read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as directory:
+            result = replay_fixtures(FIXTURES, policy, RuleClassifier(),
+                                     Path(directory) / "replay", repetitions=1)
+        self.assertEqual(result["scenario_count"], 40)
+        graph = result["metrics"]["graph_rules"]
+        self.assertEqual(graph["runs"], 40)
+        self.assertEqual(graph["error_count"], 0)
+        self.assertEqual(graph["exact_report_match_rate"], 1.0)
+
+
+if __name__ == "__main__":
+    unittest.main()

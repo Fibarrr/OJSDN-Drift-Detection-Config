@@ -3,10 +3,18 @@
   "$id": "urn:ojsdn:contracts:v1",
   "title": "OJSDN module contracts version 1",
   "oneOf": [
-    {"$ref": "#/$defs/canonical_state"},
-    {"$ref": "#/$defs/drift_report"},
-    {"$ref": "#/$defs/decision_context"},
-    {"$ref": "#/$defs/recommendation"}
+    {
+      "$ref": "#/$defs/canonical_state"
+    },
+    {
+      "$ref": "#/$defs/drift_report"
+    },
+    {
+      "$ref": "#/$defs/decision_context"
+    },
+    {
+      "$ref": "#/$defs/recommendation"
+    }
   ],
   "$defs": {
     "interface": {
@@ -136,6 +144,30 @@
         },
         "ospf": {
           "$ref": "#/$defs/ospf"
+        },
+        "bgp": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "access_lists": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "routing_policies": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
         }
       },
       "required": [

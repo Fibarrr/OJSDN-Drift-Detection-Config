@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "scenario_id": "S13",
+  "drift_id": "S13-D01",
+  "device": "r2",
+  "policy_id": "fixture-policy-v1",
+  "drift_report": {
+    "schema_version": 1,
+    "baseline": "intent/baseline.yml",
+    "collected_at": "2026-11-19T12:00:00+00:00",
+    "drift_count": 1,
+    "drift": [
+      {
+        "kind": "attribute_changed",
+        "object": "interface/r2/eth1",
+        "attribute": "mtu",
+        "expected": 9500,
+        "observed": 9200
+      }
+    ]
+  },
+  "evidence": {
+    "mtu_required": {
+      "value": 9500,
+      "source": {
+        "kind": "POLICY",
+        "ref": "fixture://expanded/S13/required-mtu",
+        "simulated": true
+      },
+      "observed_at": "2026-11-19T12:00:00+00:00"
+    },
+    "mtu_observed": {
+      "value": 9200,
+      "source": {
+        "kind": "FRR_CONFIG",
+        "ref": "fixture://expanded/S13/observed-mtu",
+        "simulated": true
+      },
+      "observed_at": "2026-11-19T12:00:00+00:00"
+    },
+    "restore_connectivity_verified": {
+      "value": true,
+      "source": {
+        "kind": "PROBE",
+        "ref": "fixture://contracts/mtu/isolated-restore-check",
+        "simulated": true
+      },
+      "observed_at": "2026-11-19T12:00:00+00:00"
+    }
+  }
+}

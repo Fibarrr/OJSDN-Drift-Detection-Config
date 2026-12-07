@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "policy_id": "fixture-policy-v1",
+  "scope": "fixture_only",
+  "default_mode": "dry_run",
+  "default_classification": "UNCERTAIN",
+  "default_recommendation": "REVIEW_REQUIRED",
+  "required_mtu": {
+    "r1": {
+      "eth1": 9500,
+      "eth2": 9500
+    },
+    "r2": {
+      "eth1": 9500,
+      "eth2": 9500
+    },
+    "r3": {
+      "eth1": 9500,
+      "eth2": 9500
+    }
+  },
+  "approved_backups": [
+    {
+      "device": "r1",
+      "prefix": "203.0.113.0/24",
+      "primary_next_hop": "10.0.12.2",
+      "backup_next_hop": "10.0.13.2"
+    }
+  ],
+  "rules": {
+    "P5": "Missing or contradictory evidence required for classification yields UNCERTAIN / REVIEW_REQUIRED; missing restoration safety evidence follows P4.",
+    "P0": "Equal canonical configuration is not configuration drift; cosmetic changes allow NO_ACTION, operational-only changes bypass configuration decisions.",
+    "P1": "An MTU different from required_mtu is POLICY_VIOLATION; this fixture policy permits no MTU exceptions.",
+    "P2": "A next-hop outside the approved scope, or explicitly unapproved, is POLICY_VIOLATION.",
+    "P3": "VALID_EMERGENCY / PROPOSE_GIT_UPDATE requires exact device/prefix/next-hop backup-policy match, scoped current approval, failed primary probe, and successful backup probe.",
+    "P4": "PROPOSE_REVERT additionally requires a policy-compliant target and verified restoration connectivity; otherwise retain classification but require REVIEW_REQUIRED."
+  }
+}

@@ -1,22 +1,36 @@
-# Validation record
+# Catatan validasi
 
-Validation run: 2026-10-29 (Asia/Jakarta)
+Pemeriksaan kode dan fixture terakhir: 8 Desember 2026.
 
-| Check | Result | Evidence |
+| Pemeriksaan | Hasil | Bukti / batas |
 | --- | --- | --- |
-| Containerlab deployment | Passed | Containerlab 0.82 `inspect` reported r1–r6 running on the Ubuntu WSL Docker Engine. |
-| FRR access | Passed | `vtysh` returned FRR daemon and interface output on all six routers. |
-| OSPF adjacency | Passed | Each router has two neighbors in `Full` state. |
-| OSPF route learning | Passed | Each router has OSPF routes to the other five loopback `/32`s. |
-| Inter-router connectivity | Passed | r1 pinged r4's loopback and r3 pinged r6's loopback: 3/3 replies for each, 0% packet loss. |
-| Baseline collection and comparison | Passed | Collector wrote `artifacts/live_state.json` for six routers; detector reported zero drift. |
-| Manual static-route drift smoke test | Passed | Added `203.0.113.0/24` via `10.0.23.1` on r3; detector reported one unexpected static-route object. The route was removed and a fresh collection returned zero drift. |
-| Unit tests | Passed | 9 tests cover FRR JSON/config parsing, normalization, graph comparison, and drift detection. |
+| Unit test | Lulus | 66 test mencakup parser, kontrak, graph/detector, collector/WSL routing, rekomendasi, replay, fixture kepadatan, serta jalur gagal-aman smoke. |
+| Konfigurasi enam router | Cocok secara statis | Parser membaca `frr.conf` r1–r6 dan hasil BGP, ACL, route-map/local-preference, OSPF, serta static route cocok dengan baseline. Ini tidak membuktikan daemon menerima atau menjalankan konfigurasi. |
+| Replay 40 skenario | Lulus sebagai simulasi | 40 kasus × 10 pengulangan × 3 metode; nol error. Graph rules memiliki F1 1.0 dan exact-report match 1.0; baseline sederhana menghasilkan false positive. |
+| Replay tiga kepadatan graf | Lulus sebagai simulasi | Profil enam router dengan 7, 10, dan 15 link; 3.600 run metode total. Graf sintetis tidak di-deploy ke Containerlab. |
+| Containerlab enam router | Pernah lulus pada 29 Oktober 2026 | Catatan lama menyebut Containerlab 0.82 dan r1–r6 berjalan di Ubuntu WSL Docker Engine. Tidak diperiksa ulang pada sesi ini. |
+| OSPF dan konektivitas | Pernah lulus pada 29 Oktober 2026 | Catatan lama: dua neighbor `Full` per router; ping r1→r4 dan r3→r6 masing-masing 3/3 reply. Tidak diperiksa ulang pada sesi ini. |
+| Baseline detector dan route drift live | Pernah lulus pada 29 Oktober 2026 | Catatan lama: snapshot enam router nol drift, route sementara terdeteksi, lalu route dihapus dan baseline kembali bersih. Tidak diperiksa ulang pada sesi ini. |
+| BGP/ACL live | Belum diverifikasi | BGP, ACL, dan route-map telah ditambahkan ke konfigurasi serta detector, tetapi perubahan ini belum di-deploy dan diuji di router hidup. |
+| Docker Desktop | Aktif, tetapi tidak cocok untuk deploy Containerlab | Server 29.8.0 merespons. Deploy Tubes gagal dengan `namespace path not available`; enam container lama yang terikat ke repo Project tidak diubah. Resource parsial yang sempat dibuat untuk lab Tubes sudah dibersihkan. |
+| Native Docker Engine di Ubuntu-22.04 | Service aktif, endpoint belum terverifikasi | `docker.service` dan Containerlab tersedia, tetapi perintah `docker` masih terhubung ke server Docker Desktop. Collector Windows kini mengarah ke distro ini secara default agar memakai native engine setelah WSL Integration Docker Desktop dimatikan untuk distro tersebut. |
+| Ollama smoke dan packet loss | Belum dijalankan | Endpoint Ollama lokal tidak merespons. Belum ada hasil inference SLM, injeksi/pemulihan live, atau packet loss untuk kampanye ini. |
 
-The manual route test changed only r3's live configuration and was reverted. `artifacts/live_state.json` is a local debugging snapshot and is ignored by Git.
+Smoke runner menyimpan probe sebelum injeksi, saat injeksi, dan setelah pemulihan; `manifest.json` merangkum jumlah paket dan packet loss untuk fase yang sempat dijalankan, termasuk jika run berhenti karena error. Belum ada angka jaringan hidup sampai Docker dan lab bisa berjalan.
 
-## Notes and limits
+## Cara mengulang pemeriksaan kode
 
-- FRR's `vtysh` prints a warning because the image has no `/etc/frr/vtysh.conf`; the tested commands still return successfully and show live state.
-- The previous partial lab remains in the separate Docker Desktop daemon (r1, r3, r5 running; r2, r4, r6 created). It was not stopped or removed. The validated six-router lab runs in the Ubuntu WSL Docker Engine.
-- No drift remediation, automated rollback, multi-scenario experiments, or final research metrics were implemented or tested.
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
+Perintah replay dan generator fixture ada di [README](../README.md#remediation-dan-eksperimen). Hasil angka dan penjelasan metode ada di [hasil eksperimen](experiment-results.md).
+
+## Batas validasi
+
+- Replay memakai kasus deterministik yang dibangkitkan dari fixture development; pengulangan bukan sampel independen dan bukan dataset held-out.
+- Backend `rules` menguji detector dan alur rekomendasi berbasis aturan. Ia tidak menilai kualitas model SLM.
+- Generator kepadatan hanya mengubah graf fixture. Ia tidak mengubah atau mengukur jaringan Containerlab.
+- Konfigurasi BGP/ACL saat ini baru diperiksa dengan parser statis. Status adjacency BGP, kebijakan rute aktif, dampak ACL, konektivitas, dan packet loss masih memerlukan validasi live.
+- Validasi live yang tercatat pada 29 Oktober 2026 tidak membuktikan container masih berjalan sekarang.
+- Pada validasi lama, `vtysh` memberi warning tentang `/etc/frr/vtysh.conf` yang tidak tersedia, tetapi perintah yang diuji berhasil.

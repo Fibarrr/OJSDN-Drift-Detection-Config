@@ -98,43 +98,75 @@ def _normalize_ospf_network(value: str) -> str:
 
 
 def parse_running_config(text: str) -> dict[str, Any]:
-    """Extract static routes and OSPF intent from FRR's running-config text."""
+    """Extract static routes, OSPF, BGP, and routing-filter configuration."""
     routes: set[tuple[str, str, int]] = set()
     networks: set[tuple[str, str]] = set()
     passive: set[str] = set()
+    bgp: set[str] = set()
+    access_lists: set[str] = set()
+    routing_policies: set[str] = set()
     router_id: str | None = None
     in_ospf = False
+    section: str | None = None
     current_interface: str | None = None
 
     for raw_line in text.splitlines():
         line = raw_line.strip()
-        if not line or line.startswith("!"):
+        indented = raw_line[:1].isspace()
+        if not line:
+            continue
+        if line.startswith("!"):
+            in_ospf = False
+            section = None
+            current_interface = None
+            continue
+        if line == "exit-address-family":
+            if section == "bgp":
+                bgp.add(line)
             continue
         if line in {"exit", "end", "exit-vrf"}:
             in_ospf = False
+            section = None
             current_interface = None
             continue
         if line.startswith("router "):
             in_ospf = line == "router ospf"
             current_interface = None
+            section = "ospf" if in_ospf else ("bgp" if line.startswith("router bgp ") else None)
+            if section == "bgp":
+                bgp.add(line)
             continue
         if line.startswith("interface "):
             in_ospf = False
+            section = None
             current_interface = line.split(maxsplit=1)[1]
+            continue
+        if section == "bgp" and not indented:
+            section = None
+        if section == "routing_policy" and not indented:
+            section = None
+        if line.startswith("route-map "):
+            in_ospf = False
+            current_interface = None
+            section = "routing_policy"
+            routing_policies.add(line)
+            continue
+        if line.startswith(("access-list ", "ip access-list ", "ipv6 access-list ",
+                            "ip prefix-list ", "ipv6 prefix-list ", "ip as-path access-list ")):
+            access_lists.add(line)
+            continue
+        if section == "bgp":
+            bgp.add(line)
+            continue
+        if section == "routing_policy":
+            routing_policies.add(line)
             continue
         if line.startswith("ip route "):
             match = _STATIC_ROUTE.match(line)
             if not match:
                 raise ValueError(f"unsupported static route syntax: {line}")
-            if match:
-                prefix, next_hop, distance = match.groups()
-                routes.add(
-                    (
-                        _normalize_prefix(prefix),
-                        str(ipaddress.ip_address(next_hop)),
-                        int(distance or 1),
-                    )
-                )
+            prefix, next_hop, distance = match.groups()
+            routes.add((_normalize_prefix(prefix), str(ipaddress.ip_address(next_hop)), int(distance or 1)))
             continue
         if not in_ospf:
             if current_interface and line == "ip ospf passive":
@@ -158,9 +190,10 @@ def parse_running_config(text: str) -> dict[str, Any]:
         ],
         "ospf": {
             "router_id": router_id,
-            "networks": [
-                {"prefix": prefix, "area": area} for prefix, area in sorted(networks)
-            ],
+            "networks": [{"prefix": prefix, "area": area} for prefix, area in sorted(networks)],
             "passive_interfaces": sorted(passive),
         },
+        "bgp": sorted(bgp),
+        "access_lists": sorted(access_lists),
+        "routing_policies": sorted(routing_policies),
     }

@@ -104,6 +104,15 @@ class FakeLab:
         if command[-1] == 'show running-config':
             ospf = config['ospf']
             lines = [f"ip route {route['prefix']} {route['next_hop']} {route['distance']}" for route in config['static_routes']]
+            lines += config.get('access_lists', [])
+            policies = config.get('routing_policies', [])
+            route_map = next((item for item in policies if item.startswith('route-map ')), None)
+            lines += ([route_map, *(' ' + item for item in policies if item != route_map)]
+                      if route_map else policies)
+            bgp = config.get('bgp', [])
+            bgp_header = next((item for item in bgp if item.startswith('router bgp ')), None)
+            lines += ([bgp_header, *(' ' + item for item in bgp if item != bgp_header)]
+                      if bgp_header else bgp)
             lines += ['router ospf', ' ospf router-id ' + ospf['router_id']]
             lines += [' passive-interface ' + name for name in ospf['passive_interfaces']]
             lines += [' network ' + item['prefix'] + ' area ' + item['area'] for item in ospf['networks']]
@@ -140,6 +149,11 @@ class SmokeTests(unittest.TestCase):
             self.assertTrue(manifest['consistent'])
             self.assertEqual(len(self.lab.mutations), 4)
             self.assertTrue(all(row['restored'] for row in manifest['runs']))
+            self.assertEqual(manifest['packet_loss_summary'], {
+                phase: {'samples': 2, 'transmitted': 6, 'received': 6,
+                        'packet_loss_percent': 0.0}
+                for phase in ('before', 'injected', 'restored')
+            })
         self.assertEqual(self.lab.state, initial)
 
     def test_partially_applied_injection_is_restored_after_timeout(self):
@@ -154,6 +168,9 @@ class SmokeTests(unittest.TestCase):
             self.assertTrue(manifest['runs'][0]['restored'])
             self.assertIn('injection_error', manifest['runs'][0])
             self.assertFalse(manifest['passed'])
+            self.assertEqual(manifest['packet_loss_summary']['before']['packet_loss_percent'], 0.0)
+            self.assertEqual(manifest['packet_loss_summary']['injected']['samples'], 0)
+            self.assertEqual(manifest['packet_loss_summary']['restored']['packet_loss_percent'], 0.0)
         self.assertEqual(self.lab.state, initial)
 
     def test_cleanup_failure_is_visible_with_recovery_artifact(self):
@@ -193,13 +210,13 @@ class SmokeTests(unittest.TestCase):
 class DockerOwnershipTests(unittest.TestCase):
     def test_container_ownership_and_running_state_are_enforced(self):
         runner = DockerExecRunner()
-        valid = {'Name': '/clab-drift-detection-r1', 'Image': 'sha256:fixture',
-            'Config': {'Image': 'frr:fixture', 'Labels': {'containerlab': 'drift-detection'}},
+        valid = {'Name': '/clab-drift-detection-tubes-r1', 'Image': 'sha256:fixture',
+            'Config': {'Image': 'frr:fixture', 'Labels': {'containerlab': 'drift-detection-tubes'}},
             'State': {'Running': True}}
         with patch('drift_detection.collector.subprocess.run',
                    return_value=SimpleNamespace(stdout=json.dumps([valid]))) as invoke:
-            self.assertEqual(runner.verify_lab(['r1'], 'drift-detection')[0]['image_id'], 'sha256:fixture')
-            self.assertEqual(invoke.call_args.args[0][-2:], ['inspect', 'clab-drift-detection-r1'])
+            self.assertEqual(runner.verify_lab(['r1'], 'drift-detection-tubes')[0]['image_id'], 'sha256:fixture')
+            self.assertEqual(invoke.call_args.args[0][-2:], ['inspect', 'clab-drift-detection-tubes-r1'])
         for kind in ('name', 'owner', 'stopped'):
             with self.subTest(kind=kind):
                 invalid = deepcopy(valid)
@@ -212,7 +229,7 @@ class DockerOwnershipTests(unittest.TestCase):
                 with patch('drift_detection.collector.subprocess.run',
                            return_value=SimpleNamespace(stdout=json.dumps([invalid]))):
                     with self.assertRaises(ValueError):
-                        runner.verify_lab(['r1'], 'drift-detection')
+                        runner.verify_lab(['r1'], 'drift-detection-tubes')
 
 if __name__ == '__main__':
     unittest.main()

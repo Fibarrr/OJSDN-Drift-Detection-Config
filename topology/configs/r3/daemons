@@ -1,4 +1,4 @@
 zebra=yes
-bgpd=no
+bgpd=yes
 ospfd=yes
 staticd=yes

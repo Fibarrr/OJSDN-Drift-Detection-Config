@@ -1,4 +1,7 @@
 import unittest
+from pathlib import Path
+
+import yaml
 
 from drift_detection.parsers import (
     extract_json,
@@ -9,6 +12,26 @@ from drift_detection.parsers import (
 
 
 class ParserTests(unittest.TestCase):
+    def test_six_router_configs_match_declared_bgp_acl_and_ospf_intent(self):
+        root = Path(__file__).resolve().parents[1]
+        baseline = yaml.safe_load((root / "intent/baseline.yml").read_text(encoding="utf-8"))
+        for router, intent in baseline["routers"].items():
+            with self.subTest(router=router):
+                parsed = parse_running_config(
+                    (root / "topology/configs" / router / "frr.conf").read_text(encoding="utf-8")
+                )
+                self.assertEqual(parsed["static_routes"], intent["static_routes"])
+                self.assertEqual(parsed["bgp"], sorted(intent["bgp"]))
+                self.assertEqual(parsed["access_lists"], sorted(intent["access_lists"]))
+                self.assertEqual(parsed["routing_policies"], sorted(intent["routing_policies"]))
+                self.assertEqual(parsed["ospf"]["router_id"], intent["router_id"])
+                self.assertEqual(parsed["ospf"]["networks"], [
+                    {"prefix": prefix, "area": baseline["ospf"]["area"]}
+                    for prefix in sorted(intent["ospf"]["networks"])
+                ])
+                self.assertEqual(parsed["ospf"]["passive_interfaces"],
+                                 intent["ospf"].get("passive_interfaces", baseline["ospf"]["passive_interfaces"]))
+
     def test_bracketed_flags_and_unknown_mtu_are_preserved(self):
         parsed = normalize_interfaces({"eth1": {"flags": "<UP,BROADCAST,LOWER_UP>", "ipAddresses": []}})
         self.assertTrue(parsed["eth1"]["admin_up"])
@@ -66,6 +89,28 @@ class ParserTests(unittest.TestCase):
             }
         )
         self.assertEqual(parsed[0]["next_hops"][0]["ip"], "10.0.0.2")
+
+    def test_running_config_extracts_bgp_local_preference_and_acl_policy(self):
+        parsed = parse_running_config(
+            """router bgp 65001
+ bgp router-id 10.255.0.1
+ neighbor 10.255.0.2 remote-as 65002
+ address-family ipv4 unicast
+  neighbor 10.255.0.2 route-map EDGE-IN in
+ exit-address-family
+!
+ip prefix-list LOOPBACKS seq 10 permit 10.255.0.0/24 le 32
+route-map EDGE-IN permit 10
+ match ip address prefix-list LOOPBACKS
+ set local-preference 175
+!
+access-list MGMT permit 10.0.0.0/8
+"""
+        )
+        self.assertIn("router bgp 65001", parsed["bgp"])
+        self.assertIn("set local-preference 175", parsed["routing_policies"])
+        self.assertIn("ip prefix-list LOOPBACKS seq 10 permit 10.255.0.0/24 le 32", parsed["access_lists"])
+        self.assertIn("access-list MGMT permit 10.0.0.0/8", parsed["access_lists"])
 
     def test_running_config_extracts_static_and_ospf_config(self):
         parsed = parse_running_config(

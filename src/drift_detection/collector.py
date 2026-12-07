@@ -21,18 +21,17 @@ class CommandRunner(Protocol):
 
 
 class DockerExecRunner:
-    """Run vtysh in a named FRR container (Docker in WSL on Windows)."""
+    """Run vtysh in a named FRR container, using the project's WSL engine on Windows."""
 
-    def __init__(self, container_prefix: str = "clab-drift-detection") -> None:
+    def __init__(self, container_prefix: str = "clab-drift-detection-tubes",
+                 wsl_distro: str | None = None) -> None:
         self.container_prefix = container_prefix
+        self.wsl_distro = (wsl_distro or os.environ.get("DRIFT_WSL_DISTRO")
+                           or "Ubuntu-22.04")
 
     def _base_command(self) -> list[str]:
         if platform.system() == "Windows":
-            distro = os.environ.get("DRIFT_WSL_DISTRO")
-            base = ["wsl.exe"]
-            if distro:
-                base.extend(["-d", distro])
-            return base + ["-e", "docker"]
+            return ["wsl.exe", "-d", self.wsl_distro, "--", "docker"]
         return [os.environ.get("DRIFT_DOCKER_BIN", "docker")]
 
     def run(self, router: str, command: list[str]) -> str:
@@ -92,6 +91,9 @@ def collect_router(router: str, runner: CommandRunner) -> dict[str, Any]:
             },
             "static_routes": parsed_config["static_routes"],
             "ospf": parsed_config["ospf"],
+            "bgp": parsed_config["bgp"],
+            "access_lists": parsed_config["access_lists"],
+            "routing_policies": parsed_config["routing_policies"],
         },
         "operational": {
             "interface_status": {

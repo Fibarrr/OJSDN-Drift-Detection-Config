@@ -77,6 +77,21 @@ class GraphDetectorTests(unittest.TestCase):
         drift = detect_drift(baseline, observed)
         self.assertTrue(any(item.get("attribute") == "addresses" for item in drift))
 
+    def test_bgp_and_filter_policy_changes_are_graph_drift(self):
+        baseline, observed = fixture()
+        router = baseline["routers"]["r1"]
+        router["bgp"] = ["router bgp 65001", "neighbor 10.255.0.2 remote-as 65002"]
+        router["access_lists"] = ["ip prefix-list LO seq 10 permit 10.255.0.0/24 le 32"]
+        router["routing_policies"] = ["route-map EDGE-IN permit 10", "set local-preference 100"]
+        state = intended_state(baseline)
+        observed["routers"]["r1"]["configuration"].update(state["routers"]["r1"]["configuration"])
+        observed["routers"]["r1"]["configuration"]["routing_policies"][-1] = "set local-preference 200"
+        drift = detect_drift(baseline, observed)
+        self.assertEqual(drift, [{"kind": "attribute_changed", "object": "router/r1",
+            "attribute": "routing_policies",
+            "expected": ("route-map EDGE-IN permit 10", "set local-preference 100"),
+            "observed": ("route-map EDGE-IN permit 10", "set local-preference 200")}])
+
     def test_static_route_addition_is_detected(self):
         baseline, observed = fixture()
         observed["routers"]["r1"]["configuration"]["static_routes"] = [

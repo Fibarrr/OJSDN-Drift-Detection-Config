@@ -44,7 +44,8 @@ def build_parser() -> argparse.ArgumentParser:
     collect = subparsers.add_parser("collect", help="collect live FRR state as JSON")
     collect.add_argument("--baseline", default="intent/baseline.yml")
     collect.add_argument("--output", default="artifacts/live_state.json")
-    collect.add_argument("--container-prefix", default="clab-drift-detection")
+    collect.add_argument("--container-prefix", default="clab-drift-detection-tubes")
+    collect.add_argument("--wsl-distro", help="WSL distro whose Docker Engine should be used on Windows")
 
     detect = subparsers.add_parser("detect", help="compare a snapshot with intent")
     detect.add_argument("--baseline", default="intent/baseline.yml")
@@ -77,7 +78,8 @@ def build_parser() -> argparse.ArgumentParser:
     smoke.add_argument("--baseline", default="intent/baseline.yml")
     smoke.add_argument("--policy", default="experiments/policy.yml")
     smoke.add_argument("--scenario", default="experiments/static-route-add.json")
-    smoke.add_argument("--container-prefix", default="clab-drift-detection")
+    smoke.add_argument("--container-prefix", default="clab-drift-detection-tubes")
+    smoke.add_argument("--wsl-distro", help="WSL distro whose Docker Engine should be used on Windows")
     smoke.add_argument("--repetitions", type=int, default=2)
     smoke.add_argument("--apply-scenario", action="store_true", help="allow temporary lab injection and cleanup; proposal stays dry-run")
     smoke.add_argument("--output", required=True, help="new artifact directory")
@@ -104,7 +106,7 @@ def main(argv: list[str] | None = None) -> int:
         intended_state(baseline)
         if args.command == "collect":
             routers = list(baseline["routers"])
-            state = collect_live_state(routers, DockerExecRunner(args.container_prefix))
+            state = collect_live_state(routers, DockerExecRunner(args.container_prefix, args.wsl_distro))
             validate_snapshot(state, baseline)
             _write_json(args.output, state)
             print(f"Collected {len(routers)} router(s) to {args.output}")
@@ -114,7 +116,8 @@ def main(argv: list[str] | None = None) -> int:
             if not args.apply_scenario:
                 raise ValueError("smoke temporarily mutates the project lab; pass --apply-scenario to run inject/reset")
             result = run_smoke(baseline, Path(args.baseline).read_text(encoding="utf-8"),
-                load_yaml(args.policy), _read_json(args.scenario), DockerExecRunner(args.container_prefix),
+                load_yaml(args.policy), _read_json(args.scenario),
+                DockerExecRunner(args.container_prefix, args.wsl_distro),
                 OllamaClassifier(args.model, args.ollama_url, args.timeout), args.output,
                 repetitions=args.repetitions, baseline_path=args.baseline)
             print(json.dumps(result, indent=2))

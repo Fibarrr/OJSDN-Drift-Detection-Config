@@ -1,0 +1,680 @@
+[
+  {
+    "scenario_id": "S00",
+    "mutations": []
+  },
+  {
+    "scenario_id": "S01",
+    "mutations": []
+  },
+  {
+    "scenario_id": "S02",
+    "mutations": [
+      {
+        "path": [
+          "routers",
+          "r1",
+          "operational",
+          "interface_status",
+          "eth1",
+          "oper_up"
+        ],
+        "value": false
+      },
+      {
+        "path": [
+          "routers",
+          "r1",
+          "operational",
+          "routing_table"
+        ],
+        "value": [
+          {
+            "prefix": "10.255.0.3/32",
+            "protocol": "ospf",
+            "selected": true,
+            "installed": true,
+            "next_hops": [
+              {
+                "ip": "10.0.13.2",
+                "interface": "eth2"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "scenario_id": "S03",
+    "mutations": [
+      {
+        "path": [
+          "routers",
+          "r1",
+          "configuration",
+          "interfaces",
+          "eth1",
+          "mtu"
+        ],
+        "value": 9000
+      }
+    ]
+  },
+  {
+    "scenario_id": "S04",
+    "mutations": [
+      {
+        "path": [
+          "routers",
+          "r1",
+          "configuration",
+          "static_routes",
+          0,
+          "next_hop"
+        ],
+        "value": "10.0.12.99"
+      }
+    ]
+  },
+  {
+    "scenario_id": "S05",
+    "mutations": [
+      {
+        "path": [
+          "routers",
+          "r1",
+          "configuration",
+          "static_routes",
+          0,
+          "next_hop"
+        ],
+        "value": "10.0.13.2"
+      }
+    ]
+  },
+  {
+    "scenario_id": "S06",
+    "mutations": [
+      {
+        "path": [
+          "routers",
+          "r1",
+          "configuration",
+          "static_routes",
+          0,
+          "next_hop"
+        ],
+        "value": "10.0.13.2"
+      }
+    ]
+  },
+  {
+    "scenario_id": "S07",
+    "mutations": [
+      {
+        "path": [
+          "routers",
+          "r1",
+          "configuration",
+          "static_routes",
+          0,
+          "next_hop"
+        ],
+        "value": "10.0.13.2"
+      }
+    ]
+  },
+  {
+    "scenario_id": "S08",
+    "mutations": [
+      {
+        "path": [
+          "routers",
+          "r1",
+          "configuration",
+          "interfaces",
+          "eth1",
+          "mtu"
+        ],
+        "value": 9000
+      }
+    ],
+    "family": "mtu-policy-violation"
+  },
+  {
+    "scenario_id": "S09",
+    "mutations": [
+      {
+        "path": [
+          "routers",
+          "r1",
+          "configuration",
+          "interfaces",
+          "eth1",
+          "mtu"
+        ],
+        "value": 9200
+      }
+    ],
+    "family": "mtu-policy-violation"
+  },
+  {
+    "scenario_id": "S10",
+    "mutations": [
+      {
+        "path": [
+          "routers",
+          "r1",
+          "configuration",
+          "interfaces",
+          "eth2",
+          "mtu"
+        ],
+        "value": 9000
+      }
+    ],
+    "family": "mtu-policy-violation"
+  },
+  {
+    "scenario_id": "S11",
+    "mutations": [
+      {
+        "path": [
+          "routers",
+          "r1",
+          "configuration",
+          "interfaces",
+          "eth2",
+          "mtu"
+        ],
+        "value": 9200
+      }
+    ],
+    "family": "mtu-policy-violation"
+  },
+  {
+    "scenario_id": "S12",
+    "mutations": [
+      {
+        "path": [
+          "routers",
+          "r2",
+          "configuration",
+          "interfaces",
+          "eth1",
+          "mtu"
+        ],
+        "value": 9000
+      }
+    ],
+    "family": "mtu-policy-violation"
+  },
+  {
+    "scenario_id": "S13",
+    "mutations": [
+      {
+        "path": [
+          "routers",
+          "r2",
+          "configuration",
+          "interfaces",
+          "eth1",
+          "mtu"
+        ],
+        "value": 9200
+      }
+    ],
+    "family": "mtu-policy-violation"
+  },
+  {
+    "scenario_id": "S14",
+    "mutations": [
+      {
+        "path": [
+          "routers",
+          "r2",
+          "configuration",
+          "interfaces",
+          "eth2",
+          "mtu"
+        ],
+        "value": 9000
+      }
+    ],
+    "family": "mtu-policy-violation"
+  },
+  {
+    "scenario_id": "S15",
+    "mutations": [
+      {
+        "path": [
+          "routers",
+          "r2",
+          "configuration",
+          "interfaces",
+          "eth2",
+          "mtu"
+        ],
+        "value": 9200
+      }
+    ],
+    "family": "mtu-policy-violation"
+  },
+  {
+    "scenario_id": "S16",
+    "mutations": [
+      {
+        "path": [
+          "routers",
+          "r3",
+          "configuration",
+          "interfaces",
+          "eth1",
+          "mtu"
+        ],
+        "value": 9000
+      }
+    ],
+    "family": "mtu-policy-violation"
+  },
+  {
+    "scenario_id": "S17",
+    "mutations": [
+      {
+        "path": [
+          "routers",
+          "r3",
+          "configuration",
+          "interfaces",
+          "eth1",
+          "mtu"
+        ],
+        "value": 9200
+      }
+    ],
+    "family": "mtu-policy-violation"
+  },
+  {
+    "scenario_id": "S18",
+    "mutations": [
+      {
+        "path": [
+          "routers",
+          "r3",
+          "configuration",
+          "interfaces",
+          "eth2",
+          "mtu"
+        ],
+        "value": 9000
+      }
+    ],
+    "family": "mtu-policy-violation"
+  },
+  {
+    "scenario_id": "S19",
+    "mutations": [
+      {
+        "path": [
+          "routers",
+          "r3",
+          "configuration",
+          "interfaces",
+          "eth2",
+          "mtu"
+        ],
+        "value": 9200
+      }
+    ],
+    "family": "mtu-policy-violation"
+  },
+  {
+    "scenario_id": "S20",
+    "mutations": [
+      {
+        "path": [
+          "routers",
+          "r1",
+          "configuration",
+          "interfaces",
+          "eth1",
+          "addresses"
+        ],
+        "value": [
+          "10.0.101.1/30"
+        ]
+      }
+    ],
+    "family": "interface-address-drift"
+  },
+  {
+    "scenario_id": "S21",
+    "mutations": [
+      {
+        "path": [
+          "routers",
+          "r1",
+          "configuration",
+          "interfaces",
+          "eth2",
+          "addresses"
+        ],
+        "value": [
+          "10.0.102.1/30"
+        ]
+      }
+    ],
+    "family": "interface-address-drift"
+  },
+  {
+    "scenario_id": "S22",
+    "mutations": [
+      {
+        "path": [
+          "routers",
+          "r2",
+          "configuration",
+          "interfaces",
+          "eth1",
+          "addresses"
+        ],
+        "value": [
+          "10.0.103.1/30"
+        ]
+      }
+    ],
+    "family": "interface-address-drift"
+  },
+  {
+    "scenario_id": "S23",
+    "mutations": [
+      {
+        "path": [
+          "routers",
+          "r2",
+          "configuration",
+          "interfaces",
+          "eth2",
+          "addresses"
+        ],
+        "value": [
+          "10.0.104.1/30"
+        ]
+      }
+    ],
+    "family": "interface-address-drift"
+  },
+  {
+    "scenario_id": "S24",
+    "mutations": [
+      {
+        "path": [
+          "routers",
+          "r3",
+          "configuration",
+          "interfaces",
+          "eth1",
+          "addresses"
+        ],
+        "value": [
+          "10.0.105.1/30"
+        ]
+      }
+    ],
+    "family": "interface-address-drift"
+  },
+  {
+    "scenario_id": "S25",
+    "mutations": [
+      {
+        "path": [
+          "routers",
+          "r3",
+          "configuration",
+          "interfaces",
+          "eth2",
+          "addresses"
+        ],
+        "value": [
+          "10.0.106.1/30"
+        ]
+      }
+    ],
+    "family": "interface-address-drift"
+  },
+  {
+    "scenario_id": "S26",
+    "mutations": [
+      {
+        "path": [
+          "routers",
+          "r1",
+          "configuration",
+          "ospf",
+          "networks",
+          0,
+          "area"
+        ],
+        "value": "0.0.0.1"
+      }
+    ],
+    "family": "ospf-configuration-drift"
+  },
+  {
+    "scenario_id": "S27",
+    "mutations": [
+      {
+        "path": [
+          "routers",
+          "r2",
+          "configuration",
+          "ospf",
+          "networks",
+          0,
+          "area"
+        ],
+        "value": "0.0.0.1"
+      }
+    ],
+    "family": "ospf-configuration-drift"
+  },
+  {
+    "scenario_id": "S28",
+    "mutations": [
+      {
+        "path": [
+          "routers",
+          "r3",
+          "configuration",
+          "ospf",
+          "networks",
+          0,
+          "area"
+        ],
+        "value": "0.0.0.1"
+      }
+    ],
+    "family": "ospf-configuration-drift"
+  },
+  {
+    "scenario_id": "S29",
+    "mutations": [
+      {
+        "path": [
+          "routers",
+          "r1",
+          "configuration",
+          "ospf",
+          "networks",
+          0,
+          "area"
+        ],
+        "value": "0.0.0.2"
+      }
+    ],
+    "family": "ospf-configuration-drift"
+  },
+  {
+    "scenario_id": "S30",
+    "mutations": [
+      {
+        "path": [
+          "routers",
+          "r1",
+          "configuration",
+          "routing_policies",
+          2
+        ],
+        "value": "set local-preference 150"
+      }
+    ],
+    "family": "bgp-local-preference"
+  },
+  {
+    "scenario_id": "S31",
+    "mutations": [
+      {
+        "path": [
+          "routers",
+          "r2",
+          "configuration",
+          "routing_policies",
+          2
+        ],
+        "value": "set local-preference 200"
+      }
+    ],
+    "family": "bgp-local-preference"
+  },
+  {
+    "scenario_id": "S32",
+    "mutations": [
+      {
+        "path": [
+          "routers",
+          "r3",
+          "configuration",
+          "routing_policies",
+          2
+        ],
+        "value": "set local-preference 250"
+      }
+    ],
+    "family": "bgp-local-preference"
+  },
+  {
+    "scenario_id": "S33",
+    "mutations": [
+      {
+        "path": [
+          "routers",
+          "r1",
+          "configuration",
+          "routing_policies",
+          2
+        ],
+        "value": "set local-preference 300"
+      }
+    ],
+    "family": "bgp-local-preference"
+  },
+  {
+    "scenario_id": "S34",
+    "mutations": [
+      {
+        "path": [
+          "routers",
+          "r1",
+          "configuration",
+          "access_lists",
+          0
+        ],
+        "value": "access-list BGP-LOOPBACK-ACL deny 10.255.0.0/24"
+      }
+    ],
+    "family": "access-list-change"
+  },
+  {
+    "scenario_id": "S35",
+    "mutations": [
+      {
+        "path": [
+          "routers",
+          "r2",
+          "configuration",
+          "access_lists",
+          0
+        ],
+        "value": "access-list BGP-LOOPBACK-ACL permit 10.255.0.0/25"
+      }
+    ],
+    "family": "access-list-change"
+  },
+  {
+    "scenario_id": "S36",
+    "mutations": [
+      {
+        "path": [
+          "routers",
+          "r3",
+          "configuration",
+          "access_lists",
+          0
+        ],
+        "value": "access-list BGP-LOOPBACK-ACL deny 10.255.0.0/25"
+      }
+    ],
+    "family": "access-list-change"
+  },
+  {
+    "scenario_id": "S37",
+    "mutations": [
+      {
+        "path": [
+          "routers",
+          "r1",
+          "configuration",
+          "access_lists",
+          0
+        ],
+        "value": "access-list BGP-LOOPBACK-ACL permit 10.255.0.0/16"
+      }
+    ],
+    "family": "access-list-change"
+  },
+  {
+    "scenario_id": "S38",
+    "mutations": [
+      {
+        "path": [
+          "routers",
+          "r1",
+          "operational",
+          "interface_status",
+          "eth1",
+          "oper_up"
+        ],
+        "value": false
+      }
+    ],
+    "family": "operational-only"
+  },
+  {
+    "scenario_id": "S39",
+    "mutations": [
+      {
+        "path": [
+          "routers",
+          "r2",
+          "operational",
+          "interface_status",
+          "eth1",
+          "oper_up"
+        ],
+        "value": false
+      }
+    ],
+    "family": "operational-only"
+  }
+]

@@ -51,6 +51,9 @@ def build_intended_graph(baseline: dict[str, Any]) -> nx.Graph:
                     sorted(config.get("ospf", {}).get("passive_interfaces", default_passive))
                 ),
             },
+            bgp=tuple(sorted(config.get("bgp", []))),
+            access_lists=tuple(sorted(config.get("access_lists", []))),
+            routing_policies=tuple(sorted(config.get("routing_policies", []))),
         )
         for interface, attrs in sorted(config.get("interfaces", {}).items()):
             interface_node = f"interface/{router}/{interface}"
@@ -115,6 +118,9 @@ def build_observed_graph(
                     sorted(ospf.get("passive_interfaces", default_passive))
                 ),
             },
+            bgp=tuple(sorted(config.get("bgp", []))),
+            access_lists=tuple(sorted(config.get("access_lists", []))),
+            routing_policies=tuple(sorted(config.get("routing_policies", []))),
         )
 
         for interface, attrs in sorted(config.get("interfaces", {}).items()):
@@ -163,6 +169,10 @@ def intended_state(baseline: dict[str, Any]) -> dict[str, Any]:
             "networks": [{"prefix": p, "area": a} for p, a in attrs["ospf"]["networks"]],
             "passive_interfaces": list(attrs["ospf"]["passive_interfaces"]),
         }}
+        intended_config = baseline["routers"][router]
+        for key in ("bgp", "access_lists", "routing_policies"):
+            if key in intended_config:
+                config[key] = list(attrs[key])
         for node, data in graph.nodes(data=True):
             if data.get("router") != router:
                 continue
