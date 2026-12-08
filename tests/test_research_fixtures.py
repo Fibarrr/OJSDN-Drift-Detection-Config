@@ -23,8 +23,7 @@ class ResearchFixtureTests(unittest.TestCase):
                          {row["scenario_id"] for row in truth})
         self.assertEqual(manifest["families"], {
             "mtu-policy-violation": 12,
-            "interface-address-drift": 6,
-            "ospf-configuration-drift": 4,
+            "static-route-drift": 10,
             "bgp-local-preference": 4,
             "access-list-change": 4,
             "operational-only": 2,
@@ -46,6 +45,18 @@ class ResearchFixtureTests(unittest.TestCase):
         self.assertEqual(graph["runs"], 40)
         self.assertEqual(graph["error_count"], 0)
         self.assertEqual(graph["exact_report_match_rate"], 1.0)
+
+    def test_all_drift_cases_have_decision_context_and_ground_truth(self):
+        scenarios = json.loads((FIXTURES / 'scenarios.json').read_text(encoding='utf-8'))
+        truth = json.loads((FIXTURES / 'ground_truth.json').read_text(encoding='utf-8'))
+        self.assertEqual([row['scenario_id'] for row in scenarios], [f'S{i:02}' for i in range(40)])
+        for row in truth:
+            with self.subTest(scenario=row['scenario_id']):
+                if row['configuration_drift']:
+                    self.assertIsNotNone(row['expected_recommendation'])
+                    context = json.loads((FIXTURES / 'contexts' / f"{row['scenario_id']}.json").read_text())
+                    self.assertEqual(context['drift_report'], row['expected_report'])
+                    self.assertTrue(all(item['source']['simulated'] for item in context['evidence'].values()))
 
 
 if __name__ == "__main__":

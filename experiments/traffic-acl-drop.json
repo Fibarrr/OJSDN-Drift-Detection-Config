@@ -1,0 +1,11 @@
+{
+  "scenario_id": "traffic-acl-drop",
+  "operation": "add_traffic_drop",
+  "device": "r1",
+  "interface": "eth1",
+  "priority": 100,
+  "source": "10.0.12.2",
+  "destination": "10.0.12.1",
+  "probe_device": "r2",
+  "probe_target": "10.0.12.1"
+}

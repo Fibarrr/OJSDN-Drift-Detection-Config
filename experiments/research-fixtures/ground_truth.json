@@ -781,24 +781,39 @@
       "schema_version": 1,
       "baseline": "intent/baseline.yml",
       "collected_at": "2026-11-19T12:00:00+00:00",
-      "drift_count": 1,
+      "drift_count": 2,
       "drift": [
         {
-          "kind": "attribute_changed",
-          "object": "interface/r1/eth1",
-          "attribute": "addresses",
-          "expected": [
-            "10.0.12.1/30"
-          ],
-          "observed": [
-            "10.0.101.1/30"
-          ]
+          "kind": "missing_object",
+          "object": "static-route/r1/203.0.113.0/24/10.0.12.2/1"
+        },
+        {
+          "kind": "unexpected_object",
+          "object": "static-route/r1/203.0.113.0/24/10.0.12.3/1"
         }
       ]
     },
-    "expected_recommendation": null,
-    "basis": "Interface address changed on r1/eth1; graph detector should report the semantic difference.",
-    "policy_rules": []
+    "expected_recommendation": {
+      "schema_version": 1,
+      "scenario_id": "S20",
+      "drift_id": "S20-D01",
+      "device": "r1",
+      "policy_id": "fixture-policy-v1",
+      "classification": "POLICY_VIOLATION",
+      "recommendation": "REVIEW_REQUIRED",
+      "reason": "Route is outside approved intent; restoration safety is not established.",
+      "evidence_refs": [
+        "expected_next_hop",
+        "actual_next_hop",
+        "backup_approved"
+      ],
+      "decision_time_ms": null
+    },
+    "basis": "Route is outside approved intent; restoration safety is not established.",
+    "policy_rules": [
+      "P2",
+      "P4"
+    ]
   },
   {
     "scenario_id": "S21",
@@ -808,24 +823,39 @@
       "schema_version": 1,
       "baseline": "intent/baseline.yml",
       "collected_at": "2026-11-19T12:00:00+00:00",
-      "drift_count": 1,
+      "drift_count": 2,
       "drift": [
         {
-          "kind": "attribute_changed",
-          "object": "interface/r1/eth2",
-          "attribute": "addresses",
-          "expected": [
-            "10.0.13.1/30"
-          ],
-          "observed": [
-            "10.0.102.1/30"
-          ]
+          "kind": "missing_object",
+          "object": "static-route/r1/203.0.113.0/24/10.0.12.2/1"
+        },
+        {
+          "kind": "unexpected_object",
+          "object": "static-route/r1/203.0.113.0/24/10.0.12.4/1"
         }
       ]
     },
-    "expected_recommendation": null,
-    "basis": "Interface address changed on r1/eth2; graph detector should report the semantic difference.",
-    "policy_rules": []
+    "expected_recommendation": {
+      "schema_version": 1,
+      "scenario_id": "S21",
+      "drift_id": "S21-D01",
+      "device": "r1",
+      "policy_id": "fixture-policy-v1",
+      "classification": "POLICY_VIOLATION",
+      "recommendation": "REVIEW_REQUIRED",
+      "reason": "Route is outside approved intent; restoration safety is not established.",
+      "evidence_refs": [
+        "expected_next_hop",
+        "actual_next_hop",
+        "backup_approved"
+      ],
+      "decision_time_ms": null
+    },
+    "basis": "Route is outside approved intent; restoration safety is not established.",
+    "policy_rules": [
+      "P2",
+      "P4"
+    ]
   },
   {
     "scenario_id": "S22",
@@ -835,24 +865,39 @@
       "schema_version": 1,
       "baseline": "intent/baseline.yml",
       "collected_at": "2026-11-19T12:00:00+00:00",
-      "drift_count": 1,
+      "drift_count": 2,
       "drift": [
         {
-          "kind": "attribute_changed",
-          "object": "interface/r2/eth1",
-          "attribute": "addresses",
-          "expected": [
-            "10.0.12.2/30"
-          ],
-          "observed": [
-            "10.0.103.1/30"
-          ]
+          "kind": "missing_object",
+          "object": "static-route/r1/203.0.113.0/24/10.0.12.2/1"
+        },
+        {
+          "kind": "unexpected_object",
+          "object": "static-route/r1/203.0.113.0/24/10.0.12.5/1"
         }
       ]
     },
-    "expected_recommendation": null,
-    "basis": "Interface address changed on r2/eth1; graph detector should report the semantic difference.",
-    "policy_rules": []
+    "expected_recommendation": {
+      "schema_version": 1,
+      "scenario_id": "S22",
+      "drift_id": "S22-D01",
+      "device": "r1",
+      "policy_id": "fixture-policy-v1",
+      "classification": "POLICY_VIOLATION",
+      "recommendation": "REVIEW_REQUIRED",
+      "reason": "Route is outside approved intent; restoration safety is not established.",
+      "evidence_refs": [
+        "expected_next_hop",
+        "actual_next_hop",
+        "backup_approved"
+      ],
+      "decision_time_ms": null
+    },
+    "basis": "Route is outside approved intent; restoration safety is not established.",
+    "policy_rules": [
+      "P2",
+      "P4"
+    ]
   },
   {
     "scenario_id": "S23",
@@ -862,24 +907,39 @@
       "schema_version": 1,
       "baseline": "intent/baseline.yml",
       "collected_at": "2026-11-19T12:00:00+00:00",
-      "drift_count": 1,
+      "drift_count": 2,
       "drift": [
         {
-          "kind": "attribute_changed",
-          "object": "interface/r2/eth2",
-          "attribute": "addresses",
-          "expected": [
-            "10.0.23.1/30"
-          ],
-          "observed": [
-            "10.0.104.1/30"
-          ]
+          "kind": "missing_object",
+          "object": "static-route/r1/203.0.113.0/24/10.0.12.2/1"
+        },
+        {
+          "kind": "unexpected_object",
+          "object": "static-route/r1/203.0.113.0/24/10.0.12.6/1"
         }
       ]
     },
-    "expected_recommendation": null,
-    "basis": "Interface address changed on r2/eth2; graph detector should report the semantic difference.",
-    "policy_rules": []
+    "expected_recommendation": {
+      "schema_version": 1,
+      "scenario_id": "S23",
+      "drift_id": "S23-D01",
+      "device": "r1",
+      "policy_id": "fixture-policy-v1",
+      "classification": "POLICY_VIOLATION",
+      "recommendation": "REVIEW_REQUIRED",
+      "reason": "Route is outside approved intent; restoration safety is not established.",
+      "evidence_refs": [
+        "expected_next_hop",
+        "actual_next_hop",
+        "backup_approved"
+      ],
+      "decision_time_ms": null
+    },
+    "basis": "Route is outside approved intent; restoration safety is not established.",
+    "policy_rules": [
+      "P2",
+      "P4"
+    ]
   },
   {
     "scenario_id": "S24",
@@ -889,24 +949,39 @@
       "schema_version": 1,
       "baseline": "intent/baseline.yml",
       "collected_at": "2026-11-19T12:00:00+00:00",
-      "drift_count": 1,
+      "drift_count": 2,
       "drift": [
         {
-          "kind": "attribute_changed",
-          "object": "interface/r3/eth1",
-          "attribute": "addresses",
-          "expected": [
-            "10.0.13.2/30"
-          ],
-          "observed": [
-            "10.0.105.1/30"
-          ]
+          "kind": "missing_object",
+          "object": "static-route/r1/203.0.113.0/24/10.0.12.2/1"
+        },
+        {
+          "kind": "unexpected_object",
+          "object": "static-route/r1/203.0.113.0/24/10.0.12.2/2"
         }
       ]
     },
-    "expected_recommendation": null,
-    "basis": "Interface address changed on r3/eth1; graph detector should report the semantic difference.",
-    "policy_rules": []
+    "expected_recommendation": {
+      "schema_version": 1,
+      "scenario_id": "S24",
+      "drift_id": "S24-D01",
+      "device": "r1",
+      "policy_id": "fixture-policy-v1",
+      "classification": "POLICY_VIOLATION",
+      "recommendation": "REVIEW_REQUIRED",
+      "reason": "Route is outside approved intent; restoration safety is not established.",
+      "evidence_refs": [
+        "expected_next_hop",
+        "actual_next_hop",
+        "backup_approved"
+      ],
+      "decision_time_ms": null
+    },
+    "basis": "Route is outside approved intent; restoration safety is not established.",
+    "policy_rules": [
+      "P2",
+      "P4"
+    ]
   },
   {
     "scenario_id": "S25",
@@ -916,24 +991,39 @@
       "schema_version": 1,
       "baseline": "intent/baseline.yml",
       "collected_at": "2026-11-19T12:00:00+00:00",
-      "drift_count": 1,
+      "drift_count": 2,
       "drift": [
         {
-          "kind": "attribute_changed",
-          "object": "interface/r3/eth2",
-          "attribute": "addresses",
-          "expected": [
-            "10.0.23.2/30"
-          ],
-          "observed": [
-            "10.0.106.1/30"
-          ]
+          "kind": "missing_object",
+          "object": "static-route/r1/203.0.113.0/24/10.0.12.2/1"
+        },
+        {
+          "kind": "unexpected_object",
+          "object": "static-route/r1/203.0.113.0/24/10.0.12.2/3"
         }
       ]
     },
-    "expected_recommendation": null,
-    "basis": "Interface address changed on r3/eth2; graph detector should report the semantic difference.",
-    "policy_rules": []
+    "expected_recommendation": {
+      "schema_version": 1,
+      "scenario_id": "S25",
+      "drift_id": "S25-D01",
+      "device": "r1",
+      "policy_id": "fixture-policy-v1",
+      "classification": "POLICY_VIOLATION",
+      "recommendation": "REVIEW_REQUIRED",
+      "reason": "Route is outside approved intent; restoration safety is not established.",
+      "evidence_refs": [
+        "expected_next_hop",
+        "actual_next_hop",
+        "backup_approved"
+      ],
+      "decision_time_ms": null
+    },
+    "basis": "Route is outside approved intent; restoration safety is not established.",
+    "policy_rules": [
+      "P2",
+      "P4"
+    ]
   },
   {
     "scenario_id": "S26",
@@ -943,58 +1033,39 @@
       "schema_version": 1,
       "baseline": "intent/baseline.yml",
       "collected_at": "2026-11-19T12:00:00+00:00",
-      "drift_count": 1,
+      "drift_count": 2,
       "drift": [
         {
-          "kind": "attribute_changed",
-          "object": "router/r1",
-          "attribute": "ospf",
-          "expected": {
-            "router_id": "10.255.0.1",
-            "networks": [
-              [
-                "10.0.12.0/30",
-                "0.0.0.0"
-              ],
-              [
-                "10.0.13.0/30",
-                "0.0.0.0"
-              ],
-              [
-                "10.255.0.1/32",
-                "0.0.0.0"
-              ]
-            ],
-            "passive_interfaces": [
-              "lo"
-            ]
-          },
-          "observed": {
-            "router_id": "10.255.0.1",
-            "networks": [
-              [
-                "10.0.12.0/30",
-                "0.0.0.1"
-              ],
-              [
-                "10.0.13.0/30",
-                "0.0.0.0"
-              ],
-              [
-                "10.255.0.1/32",
-                "0.0.0.0"
-              ]
-            ],
-            "passive_interfaces": [
-              "lo"
-            ]
-          }
+          "kind": "missing_object",
+          "object": "static-route/r1/203.0.113.0/24/10.0.12.2/1"
+        },
+        {
+          "kind": "unexpected_object",
+          "object": "static-route/r1/203.0.113.0/24/10.0.12.2/4"
         }
       ]
     },
-    "expected_recommendation": null,
-    "basis": "OSPF area changed on r1; graph detector should report the routing-configuration difference.",
-    "policy_rules": []
+    "expected_recommendation": {
+      "schema_version": 1,
+      "scenario_id": "S26",
+      "drift_id": "S26-D01",
+      "device": "r1",
+      "policy_id": "fixture-policy-v1",
+      "classification": "POLICY_VIOLATION",
+      "recommendation": "REVIEW_REQUIRED",
+      "reason": "Route is outside approved intent; restoration safety is not established.",
+      "evidence_refs": [
+        "expected_next_hop",
+        "actual_next_hop",
+        "backup_approved"
+      ],
+      "decision_time_ms": null
+    },
+    "basis": "Route is outside approved intent; restoration safety is not established.",
+    "policy_rules": [
+      "P2",
+      "P4"
+    ]
   },
   {
     "scenario_id": "S27",
@@ -1007,55 +1078,31 @@
       "drift_count": 1,
       "drift": [
         {
-          "kind": "attribute_changed",
-          "object": "router/r2",
-          "attribute": "ospf",
-          "expected": {
-            "router_id": "10.255.0.2",
-            "networks": [
-              [
-                "10.0.12.0/30",
-                "0.0.0.0"
-              ],
-              [
-                "10.0.23.0/30",
-                "0.0.0.0"
-              ],
-              [
-                "10.255.0.2/32",
-                "0.0.0.0"
-              ]
-            ],
-            "passive_interfaces": [
-              "lo"
-            ]
-          },
-          "observed": {
-            "router_id": "10.255.0.2",
-            "networks": [
-              [
-                "10.0.12.0/30",
-                "0.0.0.1"
-              ],
-              [
-                "10.0.23.0/30",
-                "0.0.0.0"
-              ],
-              [
-                "10.255.0.2/32",
-                "0.0.0.0"
-              ]
-            ],
-            "passive_interfaces": [
-              "lo"
-            ]
-          }
+          "kind": "unexpected_object",
+          "object": "static-route/r1/198.51.0.0/24/10.0.12.2/1"
         }
       ]
     },
-    "expected_recommendation": null,
-    "basis": "OSPF area changed on r2; graph detector should report the routing-configuration difference.",
-    "policy_rules": []
+    "expected_recommendation": {
+      "schema_version": 1,
+      "scenario_id": "S27",
+      "drift_id": "S27-D01",
+      "device": "r1",
+      "policy_id": "fixture-policy-v1",
+      "classification": "POLICY_VIOLATION",
+      "recommendation": "REVIEW_REQUIRED",
+      "reason": "Route is outside approved intent; restoration safety is not established.",
+      "evidence_refs": [
+        "actual_next_hop",
+        "backup_approved"
+      ],
+      "decision_time_ms": null
+    },
+    "basis": "Route is outside approved intent; restoration safety is not established.",
+    "policy_rules": [
+      "P2",
+      "P4"
+    ]
   },
   {
     "scenario_id": "S28",
@@ -1068,55 +1115,31 @@
       "drift_count": 1,
       "drift": [
         {
-          "kind": "attribute_changed",
-          "object": "router/r3",
-          "attribute": "ospf",
-          "expected": {
-            "router_id": "10.255.0.3",
-            "networks": [
-              [
-                "10.0.13.0/30",
-                "0.0.0.0"
-              ],
-              [
-                "10.0.23.0/30",
-                "0.0.0.0"
-              ],
-              [
-                "10.255.0.3/32",
-                "0.0.0.0"
-              ]
-            ],
-            "passive_interfaces": [
-              "lo"
-            ]
-          },
-          "observed": {
-            "router_id": "10.255.0.3",
-            "networks": [
-              [
-                "10.0.13.0/30",
-                "0.0.0.1"
-              ],
-              [
-                "10.0.23.0/30",
-                "0.0.0.0"
-              ],
-              [
-                "10.255.0.3/32",
-                "0.0.0.0"
-              ]
-            ],
-            "passive_interfaces": [
-              "lo"
-            ]
-          }
+          "kind": "unexpected_object",
+          "object": "static-route/r1/198.51.1.0/24/10.0.12.2/1"
         }
       ]
     },
-    "expected_recommendation": null,
-    "basis": "OSPF area changed on r3; graph detector should report the routing-configuration difference.",
-    "policy_rules": []
+    "expected_recommendation": {
+      "schema_version": 1,
+      "scenario_id": "S28",
+      "drift_id": "S28-D01",
+      "device": "r1",
+      "policy_id": "fixture-policy-v1",
+      "classification": "POLICY_VIOLATION",
+      "recommendation": "REVIEW_REQUIRED",
+      "reason": "Route is outside approved intent; restoration safety is not established.",
+      "evidence_refs": [
+        "actual_next_hop",
+        "backup_approved"
+      ],
+      "decision_time_ms": null
+    },
+    "basis": "Route is outside approved intent; restoration safety is not established.",
+    "policy_rules": [
+      "P2",
+      "P4"
+    ]
   },
   {
     "scenario_id": "S29",
@@ -1129,55 +1152,31 @@
       "drift_count": 1,
       "drift": [
         {
-          "kind": "attribute_changed",
-          "object": "router/r1",
-          "attribute": "ospf",
-          "expected": {
-            "router_id": "10.255.0.1",
-            "networks": [
-              [
-                "10.0.12.0/30",
-                "0.0.0.0"
-              ],
-              [
-                "10.0.13.0/30",
-                "0.0.0.0"
-              ],
-              [
-                "10.255.0.1/32",
-                "0.0.0.0"
-              ]
-            ],
-            "passive_interfaces": [
-              "lo"
-            ]
-          },
-          "observed": {
-            "router_id": "10.255.0.1",
-            "networks": [
-              [
-                "10.0.12.0/30",
-                "0.0.0.2"
-              ],
-              [
-                "10.0.13.0/30",
-                "0.0.0.0"
-              ],
-              [
-                "10.255.0.1/32",
-                "0.0.0.0"
-              ]
-            ],
-            "passive_interfaces": [
-              "lo"
-            ]
-          }
+          "kind": "unexpected_object",
+          "object": "static-route/r1/198.51.2.0/24/10.0.12.2/1"
         }
       ]
     },
-    "expected_recommendation": null,
-    "basis": "OSPF area changed on r1; graph detector should report the routing-configuration difference.",
-    "policy_rules": []
+    "expected_recommendation": {
+      "schema_version": 1,
+      "scenario_id": "S29",
+      "drift_id": "S29-D01",
+      "device": "r1",
+      "policy_id": "fixture-policy-v1",
+      "classification": "POLICY_VIOLATION",
+      "recommendation": "REVIEW_REQUIRED",
+      "reason": "Route is outside approved intent; restoration safety is not established.",
+      "evidence_refs": [
+        "actual_next_hop",
+        "backup_approved"
+      ],
+      "decision_time_ms": null
+    },
+    "basis": "Route is outside approved intent; restoration safety is not established.",
+    "policy_rules": [
+      "P2",
+      "P4"
+    ]
   },
   {
     "scenario_id": "S30",
@@ -1206,9 +1205,25 @@
         }
       ]
     },
-    "expected_recommendation": null,
-    "basis": "BGP local-preference changed on r1; the graph should report policy drift.",
-    "policy_rules": []
+    "expected_recommendation": {
+      "schema_version": 1,
+      "scenario_id": "S30",
+      "drift_id": "S30-D01",
+      "device": "r1",
+      "policy_id": "fixture-policy-v1",
+      "classification": "POLICY_VIOLATION",
+      "recommendation": "REVIEW_REQUIRED",
+      "reason": "Preference differs from policy; restoration path is not verified.",
+      "evidence_refs": [
+        "bgp_preference_required",
+        "bgp_preference_observed"
+      ],
+      "decision_time_ms": null
+    },
+    "basis": "Preference differs from policy; restoration path is not verified.",
+    "policy_rules": [
+      "BGP_FIXED"
+    ]
   },
   {
     "scenario_id": "S31",
@@ -1237,9 +1252,25 @@
         }
       ]
     },
-    "expected_recommendation": null,
-    "basis": "BGP local-preference changed on r2; the graph should report policy drift.",
-    "policy_rules": []
+    "expected_recommendation": {
+      "schema_version": 1,
+      "scenario_id": "S31",
+      "drift_id": "S31-D01",
+      "device": "r2",
+      "policy_id": "fixture-policy-v1",
+      "classification": "POLICY_VIOLATION",
+      "recommendation": "REVIEW_REQUIRED",
+      "reason": "Preference differs from policy; restoration path is not verified.",
+      "evidence_refs": [
+        "bgp_preference_required",
+        "bgp_preference_observed"
+      ],
+      "decision_time_ms": null
+    },
+    "basis": "Preference differs from policy; restoration path is not verified.",
+    "policy_rules": [
+      "BGP_FIXED"
+    ]
   },
   {
     "scenario_id": "S32",
@@ -1268,9 +1299,25 @@
         }
       ]
     },
-    "expected_recommendation": null,
-    "basis": "BGP local-preference changed on r3; the graph should report policy drift.",
-    "policy_rules": []
+    "expected_recommendation": {
+      "schema_version": 1,
+      "scenario_id": "S32",
+      "drift_id": "S32-D01",
+      "device": "r3",
+      "policy_id": "fixture-policy-v1",
+      "classification": "POLICY_VIOLATION",
+      "recommendation": "REVIEW_REQUIRED",
+      "reason": "Preference differs from policy; restoration path is not verified.",
+      "evidence_refs": [
+        "bgp_preference_required",
+        "bgp_preference_observed"
+      ],
+      "decision_time_ms": null
+    },
+    "basis": "Preference differs from policy; restoration path is not verified.",
+    "policy_rules": [
+      "BGP_FIXED"
+    ]
   },
   {
     "scenario_id": "S33",
@@ -1299,9 +1346,25 @@
         }
       ]
     },
-    "expected_recommendation": null,
-    "basis": "BGP local-preference changed on r1; the graph should report policy drift.",
-    "policy_rules": []
+    "expected_recommendation": {
+      "schema_version": 1,
+      "scenario_id": "S33",
+      "drift_id": "S33-D01",
+      "device": "r1",
+      "policy_id": "fixture-policy-v1",
+      "classification": "POLICY_VIOLATION",
+      "recommendation": "REVIEW_REQUIRED",
+      "reason": "Preference differs from policy; restoration path is not verified.",
+      "evidence_refs": [
+        "bgp_preference_required",
+        "bgp_preference_observed"
+      ],
+      "decision_time_ms": null
+    },
+    "basis": "Preference differs from policy; restoration path is not verified.",
+    "policy_rules": [
+      "BGP_FIXED"
+    ]
   },
   {
     "scenario_id": "S34",
@@ -1326,8 +1389,19 @@
         }
       ]
     },
-    "expected_recommendation": null,
-    "basis": "BGP prefix filter changed on r1; the graph should report ACL drift.",
+    "expected_recommendation": {
+      "schema_version": 1,
+      "scenario_id": "S34",
+      "drift_id": "S34-D01",
+      "device": "r1",
+      "policy_id": "fixture-policy-v1",
+      "classification": "UNCERTAIN",
+      "recommendation": "REVIEW_REQUIRED",
+      "reason": "ACL changed but traffic policy and verification evidence are unavailable.",
+      "evidence_refs": [],
+      "decision_time_ms": null
+    },
+    "basis": "ACL changed but traffic policy and verification evidence are unavailable.",
     "policy_rules": []
   },
   {
@@ -1353,8 +1427,19 @@
         }
       ]
     },
-    "expected_recommendation": null,
-    "basis": "BGP prefix filter changed on r2; the graph should report ACL drift.",
+    "expected_recommendation": {
+      "schema_version": 1,
+      "scenario_id": "S35",
+      "drift_id": "S35-D01",
+      "device": "r2",
+      "policy_id": "fixture-policy-v1",
+      "classification": "UNCERTAIN",
+      "recommendation": "REVIEW_REQUIRED",
+      "reason": "ACL changed but traffic policy and verification evidence are unavailable.",
+      "evidence_refs": [],
+      "decision_time_ms": null
+    },
+    "basis": "ACL changed but traffic policy and verification evidence are unavailable.",
     "policy_rules": []
   },
   {
@@ -1380,8 +1465,19 @@
         }
       ]
     },
-    "expected_recommendation": null,
-    "basis": "BGP prefix filter changed on r3; the graph should report ACL drift.",
+    "expected_recommendation": {
+      "schema_version": 1,
+      "scenario_id": "S36",
+      "drift_id": "S36-D01",
+      "device": "r3",
+      "policy_id": "fixture-policy-v1",
+      "classification": "UNCERTAIN",
+      "recommendation": "REVIEW_REQUIRED",
+      "reason": "ACL changed but traffic policy and verification evidence are unavailable.",
+      "evidence_refs": [],
+      "decision_time_ms": null
+    },
+    "basis": "ACL changed but traffic policy and verification evidence are unavailable.",
     "policy_rules": []
   },
   {
@@ -1407,8 +1503,19 @@
         }
       ]
     },
-    "expected_recommendation": null,
-    "basis": "BGP prefix filter changed on r1; the graph should report ACL drift.",
+    "expected_recommendation": {
+      "schema_version": 1,
+      "scenario_id": "S37",
+      "drift_id": "S37-D01",
+      "device": "r1",
+      "policy_id": "fixture-policy-v1",
+      "classification": "UNCERTAIN",
+      "recommendation": "REVIEW_REQUIRED",
+      "reason": "ACL changed but traffic policy and verification evidence are unavailable.",
+      "evidence_refs": [],
+      "decision_time_ms": null
+    },
+    "basis": "ACL changed but traffic policy and verification evidence are unavailable.",
     "policy_rules": []
   },
   {

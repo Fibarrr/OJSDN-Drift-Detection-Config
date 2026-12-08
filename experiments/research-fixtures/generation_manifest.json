@@ -41,8 +41,7 @@
   ],
   "families": {
     "mtu-policy-violation": 12,
-    "interface-address-drift": 6,
-    "ospf-configuration-drift": 4,
+    "static-route-drift": 10,
     "bgp-local-preference": 4,
     "access-list-change": 4,
     "operational-only": 2

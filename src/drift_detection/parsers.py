@@ -116,6 +116,10 @@ def parse_running_config(text: str) -> dict[str, Any]:
         if not line:
             continue
         if line.startswith("!"):
+            # FRR uses an indented separator between BGP subsections without
+            # ending the surrounding router configuration.
+            if indented and section == "bgp":
+                continue
             in_ospf = False
             section = None
             current_interface = None
@@ -151,7 +155,9 @@ def parse_running_config(text: str) -> dict[str, Any]:
             section = "routing_policy"
             routing_policies.add(line)
             continue
-        if line.startswith(("access-list ", "ip access-list ", "ipv6 access-list ",
+        if line.startswith(("ip access-list ", "ipv6 access-list ")):
+            raise ValueError(f"unsupported ACL block syntax: {line}")
+        if line.startswith(("access-list ",
                             "ip prefix-list ", "ipv6 prefix-list ", "ip as-path access-list ")):
             access_lists.add(line)
             continue

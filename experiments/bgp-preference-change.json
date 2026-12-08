@@ -1,0 +1,9 @@
+{
+  "scenario_id": "bgp-preference-change",
+  "operation": "set_bgp_preference",
+  "device": "r1",
+  "route_map": "RM-BGP",
+  "sequence": 10,
+  "local_preference": 200,
+  "probe_target": "10.0.12.2"
+}

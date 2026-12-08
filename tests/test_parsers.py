@@ -12,6 +12,19 @@ from drift_detection.parsers import (
 
 
 class ParserTests(unittest.TestCase):
+    def test_extra_link_baseline_matches_router_configuration(self):
+        root = Path(__file__).resolve().parents[1]
+        baseline = yaml.safe_load((root / 'intent/baseline-extra.yml').read_text())
+        topology = yaml.safe_load((root / 'topology/drift-extra.clab.yml').read_text())
+        self.assertEqual(len(baseline['routers']), 6)
+        self.assertIn({'endpoints': ['r1:eth3', 'r4:eth3']}, topology['topology']['links'])
+        for router in ('r1', 'r4'):
+            parsed = parse_running_config((root / 'topology/configs-extra' / router / 'frr.conf').read_text())
+            expected = [{'prefix': prefix, 'area': baseline['ospf']['area']}
+                        for prefix in sorted(baseline['routers'][router]['ospf']['networks'])]
+            self.assertEqual(parsed['ospf']['networks'], expected)
+            self.assertIn('10.0.14.0/30', baseline['routers'][router]['ospf']['networks'])
+
     def test_six_router_configs_match_declared_bgp_acl_and_ospf_intent(self):
         root = Path(__file__).resolve().parents[1]
         baseline = yaml.safe_load((root / "intent/baseline.yml").read_text(encoding="utf-8"))
@@ -47,6 +60,10 @@ class ParserTests(unittest.TestCase):
                      "ip route 203.0.113.0/24 10.0.0.2 tag 10"):
             with self.subTest(line=line), self.assertRaises(ValueError):
                 parse_running_config(line)
+
+    def test_acl_blocks_are_not_silently_dropped(self):
+        with self.assertRaisesRegex(ValueError, 'unsupported ACL block'):
+            parse_running_config('ip access-list TEST\n 10 permit ip any any\n')
 
     def test_numeric_ospf_area_is_normalized(self):
         config = parse_running_config("router ospf\n network 10.0.0.0/30 area 0\n")
@@ -111,6 +128,11 @@ access-list MGMT permit 10.0.0.0/8
         self.assertIn("set local-preference 175", parsed["routing_policies"])
         self.assertIn("ip prefix-list LOOPBACKS seq 10 permit 10.255.0.0/24 le 32", parsed["access_lists"])
         self.assertIn("access-list MGMT permit 10.0.0.0/8", parsed["access_lists"])
+
+    def test_indented_bgp_separator_keeps_address_family(self):
+        parsed = parse_running_config("router bgp 65000\n neighbor 10.0.0.2 remote-as 65000\n !\n address-family ipv4 unicast\n  network 10.0.0.0/24\n exit-address-family\nexit\n")
+        self.assertIn("address-family ipv4 unicast", parsed["bgp"])
+        self.assertIn("network 10.0.0.0/24", parsed["bgp"])
 
     def test_running_config_extracts_static_and_ospf_config(self):
         parsed = parse_running_config(

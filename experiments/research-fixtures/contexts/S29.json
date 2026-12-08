@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "scenario_id": "S29",
+  "drift_id": "S29-D01",
+  "device": "r1",
+  "policy_id": "fixture-policy-v1",
+  "drift_report": {
+    "schema_version": 1,
+    "baseline": "intent/baseline.yml",
+    "collected_at": "2026-11-19T12:00:00+00:00",
+    "drift_count": 1,
+    "drift": [
+      {
+        "kind": "unexpected_object",
+        "object": "static-route/r1/198.51.2.0/24/10.0.12.2/1"
+      }
+    ]
+  },
+  "evidence": {
+    "actual_next_hop": {
+      "value": "10.0.12.2",
+      "source": {
+        "kind": "FRR_CONFIG",
+        "ref": "fixture://expanded/S29/observed",
+        "simulated": true
+      },
+      "observed_at": "2026-11-19T12:00:00+00:00"
+    },
+    "backup_approved": {
+      "value": false,
+      "source": {
+        "kind": "POLICY",
+        "ref": "fixture://expanded/S29/unapproved",
+        "simulated": true
+      },
+      "observed_at": "2026-11-19T12:00:00+00:00"
+    }
+  }
+}

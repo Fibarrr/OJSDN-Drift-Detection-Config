@@ -1,0 +1,48 @@
+schema_version: 1
+policy_id: lab-policy-v1
+scope: lab_only
+lab_name: drift-detection-extra
+default_mode: dry_run
+max_evidence_age_seconds: 120
+approved_backups: []
+required_bgp_local_preference:
+  r1:
+    RM-BGP 10: 100
+  r2:
+    RM-BGP 10: 100
+  r3:
+    RM-BGP 10: 100
+required_traffic_flows:
+- device: r1
+  interface: eth1
+  source: 10.0.12.2
+  destination: 10.0.12.1
+  protocol: icmp
+required_mtu:
+  r1:
+    eth1: 9500
+    eth2: 9500
+    eth3: 9500
+  r2:
+    eth1: 9500
+    eth2: 9500
+  r3:
+    eth1: 9500
+    eth2: 9500
+  r4:
+    eth1: 9500
+    eth2: 9500
+    eth3: 9500
+  r5:
+    eth1: 9500
+    eth2: 9500
+  r6:
+    eth1: 9500
+    eth2: 9500
+rules:
+  static_routes: Configuration must match baseline; no emergency exceptions are approved
+    in this policy.
+  mtu: Data interfaces must match required_mtu.
+  revert: Require restored configuration and successful connectivity checks before
+    proposing revert.
+  unknown: Missing, stale, contradictory, or simulated evidence requires review.

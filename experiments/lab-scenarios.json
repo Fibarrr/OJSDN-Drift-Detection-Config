@@ -1,0 +1,657 @@
+[
+  {
+    "scenario_id": "S00",
+    "operation": "no_change",
+    "device": "r1",
+    "probe_target": "10.255.0.3",
+    "ground_truth": {
+      "configuration_drift": false,
+      "classification": null,
+      "recommendation": "NO_ACTION"
+    }
+  },
+  {
+    "scenario_id": "S01",
+    "operation": "cosmetic_route",
+    "device": "r1",
+    "prefix": "203.0.113.0/24",
+    "probe_target": "10.0.12.2",
+    "baseline_route": {
+      "prefix": "203.0.113.0/24",
+      "next_hop": "10.0.12.2",
+      "distance": 1
+    },
+    "description": "Perintah route ekuivalen dengan whitespace berbeda; FRR dapat menormalkan teks running-config.",
+    "ground_truth": {
+      "configuration_drift": false,
+      "classification": "COSMETIC",
+      "recommendation": "NO_ACTION"
+    }
+  },
+  {
+    "scenario_id": "S02",
+    "operation": "flush_neighbor",
+    "device": "r1",
+    "interface": "eth1",
+    "probe_target": "10.0.12.2",
+    "ground_truth": {
+      "configuration_drift": false,
+      "classification": null,
+      "recommendation": "NO_ACTION"
+    },
+    "description": "Pengosongan cache neighbor pada r1; konfigurasi tetap."
+  },
+  {
+    "scenario_id": "S03",
+    "operation": "set_mtu",
+    "device": "r1",
+    "interface": "eth1",
+    "mtu": 9000,
+    "probe_target": "10.0.12.2",
+    "ground_truth": {
+      "configuration_drift": true,
+      "classification": "POLICY_VIOLATION",
+      "recommendation": "PROPOSE_REVERT"
+    }
+  },
+  {
+    "scenario_id": "S04",
+    "operation": "replace_static_route",
+    "device": "r1",
+    "prefix": "203.0.113.0/24",
+    "next_hop": "10.0.12.99",
+    "distance": 1,
+    "probe_target": "10.0.12.2",
+    "baseline_route": {
+      "prefix": "203.0.113.0/24",
+      "next_hop": "10.0.12.2",
+      "distance": 1
+    },
+    "omit_restoration_evidence": true,
+    "ground_truth": {
+      "configuration_drift": true,
+      "classification": "POLICY_VIOLATION",
+      "recommendation": "REVIEW_REQUIRED"
+    }
+  },
+  {
+    "scenario_id": "S05",
+    "operation": "replace_static_route",
+    "device": "r1",
+    "prefix": "203.0.113.0/24",
+    "next_hop": "10.0.61.1",
+    "distance": 1,
+    "probe_target": "10.0.12.2",
+    "baseline_route": {
+      "prefix": "203.0.113.0/24",
+      "next_hop": "10.0.12.2",
+      "distance": 1
+    },
+    "simulated_context": {
+      "backup_approved": true,
+      "primary_reachable": false,
+      "backup_reachable": true,
+      "approval_present": true
+    },
+    "ground_truth": {
+      "classification": "VALID_EMERGENCY",
+      "recommendation": "PROPOSE_GIT_UPDATE",
+      "configuration_drift": true
+    },
+    "description": "Perubahan route nyata; konteks insiden dan persetujuan merupakan data eksperimen sintetis."
+  },
+  {
+    "scenario_id": "S06",
+    "operation": "replace_static_route",
+    "device": "r1",
+    "prefix": "203.0.113.0/24",
+    "next_hop": "10.0.61.1",
+    "distance": 1,
+    "probe_target": "10.0.12.2",
+    "baseline_route": {
+      "prefix": "203.0.113.0/24",
+      "next_hop": "10.0.12.2",
+      "distance": 1
+    },
+    "simulated_context": {
+      "backup_approved": true,
+      "primary_reachable": false,
+      "backup_reachable": true
+    },
+    "ground_truth": {
+      "classification": "UNCERTAIN",
+      "recommendation": "REVIEW_REQUIRED",
+      "configuration_drift": true
+    },
+    "description": "Perubahan route nyata; konteks insiden dan persetujuan merupakan data eksperimen sintetis."
+  },
+  {
+    "scenario_id": "S07",
+    "operation": "replace_static_route",
+    "device": "r1",
+    "prefix": "203.0.113.0/24",
+    "next_hop": "10.0.61.1",
+    "distance": 1,
+    "probe_target": "10.0.12.2",
+    "baseline_route": {
+      "prefix": "203.0.113.0/24",
+      "next_hop": "10.0.12.2",
+      "distance": 1
+    },
+    "simulated_context": {
+      "backup_approved": true,
+      "primary_reachable": false,
+      "backup_reachable": true,
+      "approval_present": true,
+      "approval_revoked": true
+    },
+    "ground_truth": {
+      "classification": "UNCERTAIN",
+      "recommendation": "REVIEW_REQUIRED",
+      "configuration_drift": true
+    },
+    "description": "Perubahan route nyata; konteks insiden dan persetujuan merupakan data eksperimen sintetis."
+  },
+  {
+    "scenario_id": "S08",
+    "operation": "set_mtu",
+    "device": "r1",
+    "interface": "eth1",
+    "mtu": 9000,
+    "probe_target": "10.0.12.2",
+    "ground_truth": {
+      "configuration_drift": true,
+      "classification": "POLICY_VIOLATION",
+      "recommendation": "PROPOSE_REVERT"
+    }
+  },
+  {
+    "scenario_id": "S09",
+    "operation": "set_mtu",
+    "device": "r1",
+    "interface": "eth1",
+    "mtu": 9200,
+    "probe_target": "10.0.12.2",
+    "ground_truth": {
+      "configuration_drift": true,
+      "classification": "POLICY_VIOLATION",
+      "recommendation": "PROPOSE_REVERT"
+    }
+  },
+  {
+    "scenario_id": "S10",
+    "operation": "set_mtu",
+    "device": "r1",
+    "interface": "eth2",
+    "mtu": 9000,
+    "probe_target": "10.0.61.1",
+    "ground_truth": {
+      "configuration_drift": true,
+      "classification": "POLICY_VIOLATION",
+      "recommendation": "PROPOSE_REVERT"
+    }
+  },
+  {
+    "scenario_id": "S11",
+    "operation": "set_mtu",
+    "device": "r1",
+    "interface": "eth2",
+    "mtu": 9200,
+    "probe_target": "10.0.61.1",
+    "ground_truth": {
+      "configuration_drift": true,
+      "classification": "POLICY_VIOLATION",
+      "recommendation": "PROPOSE_REVERT"
+    }
+  },
+  {
+    "scenario_id": "S12",
+    "operation": "set_mtu",
+    "device": "r2",
+    "interface": "eth1",
+    "mtu": 9000,
+    "probe_target": "10.0.12.1",
+    "ground_truth": {
+      "configuration_drift": true,
+      "classification": "POLICY_VIOLATION",
+      "recommendation": "PROPOSE_REVERT"
+    }
+  },
+  {
+    "scenario_id": "S13",
+    "operation": "set_mtu",
+    "device": "r2",
+    "interface": "eth1",
+    "mtu": 9200,
+    "probe_target": "10.0.12.1",
+    "ground_truth": {
+      "configuration_drift": true,
+      "classification": "POLICY_VIOLATION",
+      "recommendation": "PROPOSE_REVERT"
+    }
+  },
+  {
+    "scenario_id": "S14",
+    "operation": "set_mtu",
+    "device": "r2",
+    "interface": "eth2",
+    "mtu": 9000,
+    "probe_target": "10.0.23.2",
+    "ground_truth": {
+      "configuration_drift": true,
+      "classification": "POLICY_VIOLATION",
+      "recommendation": "PROPOSE_REVERT"
+    }
+  },
+  {
+    "scenario_id": "S15",
+    "operation": "set_mtu",
+    "device": "r2",
+    "interface": "eth2",
+    "mtu": 9200,
+    "probe_target": "10.0.23.2",
+    "ground_truth": {
+      "configuration_drift": true,
+      "classification": "POLICY_VIOLATION",
+      "recommendation": "PROPOSE_REVERT"
+    }
+  },
+  {
+    "scenario_id": "S16",
+    "operation": "set_mtu",
+    "device": "r3",
+    "interface": "eth1",
+    "mtu": 9000,
+    "probe_target": "10.0.23.1",
+    "ground_truth": {
+      "configuration_drift": true,
+      "classification": "POLICY_VIOLATION",
+      "recommendation": "PROPOSE_REVERT"
+    }
+  },
+  {
+    "scenario_id": "S17",
+    "operation": "set_mtu",
+    "device": "r3",
+    "interface": "eth1",
+    "mtu": 9200,
+    "probe_target": "10.0.23.1",
+    "ground_truth": {
+      "configuration_drift": true,
+      "classification": "POLICY_VIOLATION",
+      "recommendation": "PROPOSE_REVERT"
+    }
+  },
+  {
+    "scenario_id": "S18",
+    "operation": "set_mtu",
+    "device": "r3",
+    "interface": "eth2",
+    "mtu": 9000,
+    "probe_target": "10.0.34.2",
+    "ground_truth": {
+      "configuration_drift": true,
+      "classification": "POLICY_VIOLATION",
+      "recommendation": "PROPOSE_REVERT"
+    }
+  },
+  {
+    "scenario_id": "S19",
+    "operation": "set_mtu",
+    "device": "r3",
+    "interface": "eth2",
+    "mtu": 9200,
+    "probe_target": "10.0.34.2",
+    "ground_truth": {
+      "configuration_drift": true,
+      "classification": "POLICY_VIOLATION",
+      "recommendation": "PROPOSE_REVERT"
+    }
+  },
+  {
+    "scenario_id": "S20",
+    "operation": "replace_static_route",
+    "device": "r1",
+    "prefix": "203.0.113.0/24",
+    "next_hop": "10.0.12.3",
+    "distance": 1,
+    "probe_target": "10.0.12.2",
+    "baseline_route": {
+      "prefix": "203.0.113.0/24",
+      "next_hop": "10.0.12.2",
+      "distance": 1
+    },
+    "omit_restoration_evidence": true,
+    "ground_truth": {
+      "configuration_drift": true,
+      "classification": "POLICY_VIOLATION",
+      "recommendation": "REVIEW_REQUIRED"
+    }
+  },
+  {
+    "scenario_id": "S21",
+    "operation": "replace_static_route",
+    "device": "r1",
+    "prefix": "203.0.113.0/24",
+    "next_hop": "10.0.12.4",
+    "distance": 1,
+    "probe_target": "10.0.12.2",
+    "baseline_route": {
+      "prefix": "203.0.113.0/24",
+      "next_hop": "10.0.12.2",
+      "distance": 1
+    },
+    "omit_restoration_evidence": true,
+    "ground_truth": {
+      "configuration_drift": true,
+      "classification": "POLICY_VIOLATION",
+      "recommendation": "REVIEW_REQUIRED"
+    }
+  },
+  {
+    "scenario_id": "S22",
+    "operation": "replace_static_route",
+    "device": "r1",
+    "prefix": "203.0.113.0/24",
+    "next_hop": "10.0.12.5",
+    "distance": 1,
+    "probe_target": "10.0.12.2",
+    "baseline_route": {
+      "prefix": "203.0.113.0/24",
+      "next_hop": "10.0.12.2",
+      "distance": 1
+    },
+    "omit_restoration_evidence": true,
+    "ground_truth": {
+      "configuration_drift": true,
+      "classification": "POLICY_VIOLATION",
+      "recommendation": "REVIEW_REQUIRED"
+    }
+  },
+  {
+    "scenario_id": "S23",
+    "operation": "replace_static_route",
+    "device": "r1",
+    "prefix": "203.0.113.0/24",
+    "next_hop": "10.0.12.6",
+    "distance": 1,
+    "probe_target": "10.0.12.2",
+    "baseline_route": {
+      "prefix": "203.0.113.0/24",
+      "next_hop": "10.0.12.2",
+      "distance": 1
+    },
+    "omit_restoration_evidence": true,
+    "ground_truth": {
+      "configuration_drift": true,
+      "classification": "POLICY_VIOLATION",
+      "recommendation": "REVIEW_REQUIRED"
+    }
+  },
+  {
+    "scenario_id": "S24",
+    "operation": "replace_static_route",
+    "device": "r1",
+    "prefix": "203.0.113.0/24",
+    "next_hop": "10.0.12.2",
+    "distance": 2,
+    "probe_target": "10.0.12.2",
+    "baseline_route": {
+      "prefix": "203.0.113.0/24",
+      "next_hop": "10.0.12.2",
+      "distance": 1
+    },
+    "omit_restoration_evidence": true,
+    "ground_truth": {
+      "configuration_drift": true,
+      "classification": "POLICY_VIOLATION",
+      "recommendation": "REVIEW_REQUIRED"
+    }
+  },
+  {
+    "scenario_id": "S25",
+    "operation": "replace_static_route",
+    "device": "r1",
+    "prefix": "203.0.113.0/24",
+    "next_hop": "10.0.12.2",
+    "distance": 3,
+    "probe_target": "10.0.12.2",
+    "baseline_route": {
+      "prefix": "203.0.113.0/24",
+      "next_hop": "10.0.12.2",
+      "distance": 1
+    },
+    "omit_restoration_evidence": true,
+    "ground_truth": {
+      "configuration_drift": true,
+      "classification": "POLICY_VIOLATION",
+      "recommendation": "REVIEW_REQUIRED"
+    }
+  },
+  {
+    "scenario_id": "S26",
+    "operation": "replace_static_route",
+    "device": "r1",
+    "prefix": "203.0.113.0/24",
+    "next_hop": "10.0.12.2",
+    "distance": 4,
+    "probe_target": "10.0.12.2",
+    "baseline_route": {
+      "prefix": "203.0.113.0/24",
+      "next_hop": "10.0.12.2",
+      "distance": 1
+    },
+    "omit_restoration_evidence": true,
+    "ground_truth": {
+      "configuration_drift": true,
+      "classification": "POLICY_VIOLATION",
+      "recommendation": "REVIEW_REQUIRED"
+    }
+  },
+  {
+    "scenario_id": "S27",
+    "operation": "add_static_route",
+    "device": "r1",
+    "route": {
+      "prefix": "198.51.0.0/24",
+      "next_hop": "10.0.12.2",
+      "distance": 1
+    },
+    "probe_target": "10.0.12.2",
+    "probe_route_impact": false,
+    "baseline_route": {
+      "prefix": "203.0.113.0/24",
+      "next_hop": "10.0.12.2",
+      "distance": 1
+    },
+    "omit_restoration_evidence": true,
+    "ground_truth": {
+      "configuration_drift": true,
+      "classification": "POLICY_VIOLATION",
+      "recommendation": "REVIEW_REQUIRED"
+    }
+  },
+  {
+    "scenario_id": "S28",
+    "operation": "add_static_route",
+    "device": "r1",
+    "route": {
+      "prefix": "198.51.1.0/24",
+      "next_hop": "10.0.12.2",
+      "distance": 1
+    },
+    "probe_target": "10.0.12.2",
+    "probe_route_impact": false,
+    "baseline_route": {
+      "prefix": "203.0.113.0/24",
+      "next_hop": "10.0.12.2",
+      "distance": 1
+    },
+    "omit_restoration_evidence": true,
+    "ground_truth": {
+      "configuration_drift": true,
+      "classification": "POLICY_VIOLATION",
+      "recommendation": "REVIEW_REQUIRED"
+    }
+  },
+  {
+    "scenario_id": "S29",
+    "operation": "add_static_route",
+    "device": "r1",
+    "route": {
+      "prefix": "198.51.2.0/24",
+      "next_hop": "10.0.12.2",
+      "distance": 1
+    },
+    "probe_target": "10.0.12.2",
+    "probe_route_impact": false,
+    "baseline_route": {
+      "prefix": "203.0.113.0/24",
+      "next_hop": "10.0.12.2",
+      "distance": 1
+    },
+    "omit_restoration_evidence": true,
+    "ground_truth": {
+      "configuration_drift": true,
+      "classification": "POLICY_VIOLATION",
+      "recommendation": "REVIEW_REQUIRED"
+    }
+  },
+  {
+    "scenario_id": "S30",
+    "operation": "set_bgp_preference",
+    "device": "r1",
+    "route_map": "RM-BGP",
+    "sequence": 10,
+    "local_preference": 150,
+    "probe_target": "10.0.12.2",
+    "ground_truth": {
+      "configuration_drift": true,
+      "classification": "POLICY_VIOLATION",
+      "recommendation": "REVIEW_REQUIRED"
+    }
+  },
+  {
+    "scenario_id": "S31",
+    "operation": "set_bgp_preference",
+    "device": "r2",
+    "route_map": "RM-BGP",
+    "sequence": 10,
+    "local_preference": 200,
+    "probe_target": "10.0.12.1",
+    "ground_truth": {
+      "configuration_drift": true,
+      "classification": "POLICY_VIOLATION",
+      "recommendation": "REVIEW_REQUIRED"
+    }
+  },
+  {
+    "scenario_id": "S32",
+    "operation": "set_bgp_preference",
+    "device": "r3",
+    "route_map": "RM-BGP",
+    "sequence": 10,
+    "local_preference": 250,
+    "probe_target": "10.0.23.1",
+    "ground_truth": {
+      "configuration_drift": true,
+      "classification": "POLICY_VIOLATION",
+      "recommendation": "REVIEW_REQUIRED"
+    }
+  },
+  {
+    "scenario_id": "S33",
+    "operation": "set_bgp_preference",
+    "device": "r1",
+    "route_map": "RM-BGP",
+    "sequence": 10,
+    "local_preference": 300,
+    "probe_target": "10.0.12.2",
+    "ground_truth": {
+      "configuration_drift": true,
+      "classification": "POLICY_VIOLATION",
+      "recommendation": "REVIEW_REQUIRED"
+    }
+  },
+  {
+    "scenario_id": "S34",
+    "operation": "replace_bgp_acl",
+    "device": "r1",
+    "acl_name": "BGP-LOOPBACK-ACL",
+    "action": "deny",
+    "prefix": "10.255.0.0/24",
+    "probe_target": "10.0.12.2",
+    "ground_truth": {
+      "configuration_drift": true,
+      "classification": "UNCERTAIN",
+      "recommendation": "REVIEW_REQUIRED"
+    }
+  },
+  {
+    "scenario_id": "S35",
+    "operation": "replace_bgp_acl",
+    "device": "r2",
+    "acl_name": "BGP-LOOPBACK-ACL",
+    "action": "permit",
+    "prefix": "10.255.0.0/25",
+    "probe_target": "10.0.12.1",
+    "ground_truth": {
+      "configuration_drift": true,
+      "classification": "UNCERTAIN",
+      "recommendation": "REVIEW_REQUIRED"
+    }
+  },
+  {
+    "scenario_id": "S36",
+    "operation": "replace_bgp_acl",
+    "device": "r3",
+    "acl_name": "BGP-LOOPBACK-ACL",
+    "action": "deny",
+    "prefix": "10.255.0.0/25",
+    "probe_target": "10.0.23.1",
+    "ground_truth": {
+      "configuration_drift": true,
+      "classification": "UNCERTAIN",
+      "recommendation": "REVIEW_REQUIRED"
+    }
+  },
+  {
+    "scenario_id": "S37",
+    "operation": "replace_bgp_acl",
+    "device": "r1",
+    "acl_name": "BGP-LOOPBACK-ACL",
+    "action": "permit",
+    "prefix": "10.255.0.0/16",
+    "probe_target": "10.0.12.2",
+    "ground_truth": {
+      "configuration_drift": true,
+      "classification": "UNCERTAIN",
+      "recommendation": "REVIEW_REQUIRED"
+    }
+  },
+  {
+    "scenario_id": "S38",
+    "operation": "refresh_bgp",
+    "device": "r1",
+    "probe_target": "10.0.12.2",
+    "ground_truth": {
+      "configuration_drift": false,
+      "classification": null,
+      "recommendation": "NO_ACTION"
+    },
+    "description": "BGP soft refresh pada r1; konfigurasi tetap."
+  },
+  {
+    "scenario_id": "S39",
+    "operation": "flush_neighbor",
+    "device": "r2",
+    "interface": "eth2",
+    "probe_target": "10.0.23.2",
+    "ground_truth": {
+      "configuration_drift": false,
+      "classification": null,
+      "recommendation": "NO_ACTION"
+    },
+    "description": "Pengosongan cache neighbor pada r2; konfigurasi tetap."
+  }
+]

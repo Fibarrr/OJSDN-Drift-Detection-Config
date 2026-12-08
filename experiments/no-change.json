@@ -1,0 +1,6 @@
+{
+  "scenario_id": "lab-no-change",
+  "operation": "no_change",
+  "device": "r1",
+  "probe_target": "10.255.0.3"
+}

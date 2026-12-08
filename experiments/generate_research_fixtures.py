@@ -115,62 +115,62 @@ def main() -> int:
                 save(output / "contexts" / f"{sid}.json", context)
                 mtu_cases.append(sid)
 
-    # Six distinct interface-address changes cover each data-plane interface.
-    ip_cases = []
+    # Ten static-route variants use independently specified expected objects.
+    # The fixture policy explicitly disallows each chosen alternate next hop.
+    route_cases = []
     sid_number = 20
-    address_number = 1
-    for router in ("r1", "r2", "r3"):
-        for interface in ("eth1", "eth2"):
-            sid = f"S{sid_number:02d}"
-            sid_number += 1
-            expected_addresses = baseline["routers"][router]["interfaces"][interface]["addresses"]
-            observed_addresses = [f"10.0.{100 + address_number}.1/30"]
-            address_number += 1
-            scenarios.append({"scenario_id": sid, "mutations": [{
-                "path": ["routers", router, "configuration", "interfaces", interface, "addresses"],
-                "value": observed_addresses}], "family": "interface-address-drift"})
-            drift = {"kind": "attribute_changed", "object": f"interface/{router}/{interface}",
-                     "attribute": "addresses", "expected": expected_addresses,
-                     "observed": observed_addresses}
-            report = {"schema_version": 1, "baseline": "intent/baseline.yml",
-                "collected_at": STAMP, "drift_count": 1, "drift": [drift]}
-            truth.append({"scenario_id": sid, "category": "CONFIGURATION",
-                "configuration_drift": True, "expected_report": report,
-                "expected_recommendation": None,
-                "basis": f"Interface address changed on {router}/{interface}; graph detector should report the semantic difference.",
-                "policy_rules": []})
-            ip_cases.append(sid)
-
-    # Four OSPF intent changes exercise routing-configuration comparison.
-    ospf_cases = []
-    ospf_changes = [("r1", "0.0.0.1"), ("r2", "0.0.0.1"),
-                    ("r3", "0.0.0.1"), ("r1", "0.0.0.2")]
-    for router, new_area in ospf_changes:
+    original_route = baseline["routers"]["r1"]["static_routes"][0]
+    for index in range(10):
         sid = f"S{sid_number:02d}"
         sid_number += 1
-        prefixes = baseline["routers"][router]["ospf"]["networks"]
-        expected_networks = sorted([[prefix, baseline["ospf"]["area"]] for prefix in prefixes])
-        changed_prefix = expected_networks[0][0]
-        observed_networks = [[prefix, area] for prefix, area in expected_networks]
-        observed_networks = [[prefix, new_area if prefix == changed_prefix else area]
-                             for prefix, area in observed_networks]
-        expected_ospf = {"router_id": baseline["routers"][router]["router_id"],
-            "networks": expected_networks, "passive_interfaces": sorted(baseline["ospf"]["passive_interfaces"])}
-        observed_ospf = {"router_id": baseline["routers"][router]["router_id"],
-            "networks": observed_networks, "passive_interfaces": sorted(baseline["ospf"]["passive_interfaces"])}
-        scenarios.append({"scenario_id": sid, "mutations": [{
-            "path": ["routers", router, "configuration", "ospf", "networks", 0, "area"],
-            "value": new_area}], "family": "ospf-configuration-drift"})
-        drift = {"kind": "attribute_changed", "object": f"router/{router}",
-                 "attribute": "ospf", "expected": expected_ospf, "observed": observed_ospf}
-        report = {"schema_version": 1, "baseline": "intent/baseline.yml",
-            "collected_at": STAMP, "drift_count": 1, "drift": [drift]}
-        truth.append({"scenario_id": sid, "category": "CONFIGURATION",
-            "configuration_drift": True, "expected_report": report,
-            "expected_recommendation": None,
-            "basis": f"OSPF area changed on {router}; graph detector should report the routing-configuration difference.",
-            "policy_rules": []})
-        ospf_cases.append(sid)
+        changed = deepcopy(original_route)
+        if index < 4:
+            changed["next_hop"] = f"10.0.12.{index + 3}"
+        elif index < 7:
+            changed["distance"] = index - 2
+        else:
+            changed["prefix"] = f"198.51.{index - 7}.0/24"
+            changed["next_hop"] = "10.0.12.2"
+        # Route additions and changed distance are single-object changes;
+        # changed next hops require a missing/extra object pair.
+        if index < 7:
+            mutation_path = ["routers", "r1", "configuration", "static_routes", 0]
+            observed_routes = [changed]
+            expected_routes = [original_route]
+        else:
+            mutation_path = ["routers", "r1", "configuration", "static_routes"]
+            observed_routes = [original_route, changed]
+            expected_routes = [original_route]
+        def obj(route):
+            return f"static-route/r1/{route['prefix']}/{route['next_hop']}/{route['distance']}"
+        removed = [route for route in expected_routes if route not in observed_routes]
+        added = [route for route in observed_routes if route not in expected_routes]
+        drift = ([{"kind": "missing_object", "object": obj(route)} for route in removed]
+                 + [{"kind": "unexpected_object", "object": obj(route)} for route in added])
+        scenarios.append({"scenario_id": sid, "family": "static-route-drift", "mutations": [{
+            "path": mutation_path, "value": changed if index < 7 else observed_routes}]})
+        expected_report = {"schema_version": 1, "baseline": "intent/baseline.yml",
+                           "collected_at": STAMP, "drift_count": len(drift), "drift": drift}
+        evidence = {}
+        def fact(value, kind, ref):
+            return {"value": value, "source": {"kind": kind, "ref": f"fixture://expanded/{sid}/{ref}",
+                                               "simulated": True}, "observed_at": STAMP}
+        if removed:
+            evidence["expected_next_hop"] = fact(original_route["next_hop"], "GIT_CONFIG", "intent")
+        evidence["actual_next_hop"] = fact(changed["next_hop"], "FRR_CONFIG", "observed")
+        evidence["backup_approved"] = fact(False, "POLICY", "unapproved")
+        context = {"schema_version": 1, "scenario_id": sid, "drift_id": f"{sid}-D01",
+                   "device": "r1", "policy_id": "fixture-policy-v1", "drift_report": expected_report,
+                   "evidence": evidence}
+        recommendation = {key: context[key] for key in ("schema_version", "scenario_id", "drift_id", "device", "policy_id")}
+        recommendation.update({"classification": "POLICY_VIOLATION", "recommendation": "REVIEW_REQUIRED",
+            "reason": "Route is outside approved intent; restoration safety is not established.",
+            "evidence_refs": list(evidence), "decision_time_ms": None})
+        truth.append({"scenario_id": sid, "category": "CONFIGURATION", "configuration_drift": True,
+                      "expected_report": expected_report, "expected_recommendation": recommendation,
+                      "basis": recommendation["reason"], "policy_rules": ["P2", "P4"]})
+        save(output / "contexts" / f"{sid}.json", context)
+        route_cases.append(sid)
 
     # Four local-preference changes exercise BGP policy drift detection.
     bgp_cases = []
@@ -190,11 +190,22 @@ def main() -> int:
                  "observed": observed_lines}
         report = {"schema_version": 1, "baseline": "intent/baseline.yml",
             "collected_at": STAMP, "drift_count": 1, "drift": [drift]}
+        def bgp_fact(value, kind, label):
+            return {"value": value, "source": {"kind": kind, "ref": f"fixture://expanded/{sid}/{label}",
+                    "simulated": True}, "observed_at": STAMP}
+        context = {"schema_version": 1, "scenario_id": sid, "drift_id": f"{sid}-D01",
+                   "device": router, "policy_id": "fixture-policy-v1", "drift_report": report,
+                   "evidence": {"bgp_preference_required": bgp_fact(100, "POLICY", "required"),
+                                "bgp_preference_observed": bgp_fact(preference, "FRR_CONFIG", "observed")}}
+        recommendation = {key: context[key] for key in ("schema_version", "scenario_id", "drift_id", "device", "policy_id")}
+        recommendation.update(classification="POLICY_VIOLATION", recommendation="REVIEW_REQUIRED",
+            reason="Preference differs from policy; restoration path is not verified.",
+            evidence_refs=["bgp_preference_required", "bgp_preference_observed"], decision_time_ms=None)
         truth.append({"scenario_id": sid, "category": "CONFIGURATION",
             "configuration_drift": True, "expected_report": report,
-            "expected_recommendation": None,
-            "basis": f"BGP local-preference changed on {router}; the graph should report policy drift.",
-            "policy_rules": []})
+            "expected_recommendation": recommendation,
+            "basis": recommendation["reason"], "policy_rules": ["BGP_FIXED"]})
+        save(output / "contexts" / f"{sid}.json", context)
         bgp_cases.append(sid)
 
     # Four ACL changes cover both broadening and restricting the accepted prefix.
@@ -215,11 +226,19 @@ def main() -> int:
                  "observed": [changed_line]}
         report = {"schema_version": 1, "baseline": "intent/baseline.yml",
             "collected_at": STAMP, "drift_count": 1, "drift": [drift]}
+        # No traffic probe or policy for these prefix-filter changes is supplied:
+        # an automatic revert or Git update would be unsupported.
+        context = {"schema_version": 1, "scenario_id": sid, "drift_id": f"{sid}-D01",
+                   "device": router, "policy_id": "fixture-policy-v1", "drift_report": report,
+                   "evidence": {}}
+        recommendation = {key: context[key] for key in ("schema_version", "scenario_id", "drift_id", "device", "policy_id")}
+        recommendation.update(classification="UNCERTAIN", recommendation="REVIEW_REQUIRED",
+            reason="ACL changed but traffic policy and verification evidence are unavailable.",
+            evidence_refs=[], decision_time_ms=None)
         truth.append({"scenario_id": sid, "category": "CONFIGURATION",
             "configuration_drift": True, "expected_report": report,
-            "expected_recommendation": None,
-            "basis": f"BGP prefix filter changed on {router}; the graph should report ACL drift.",
-            "policy_rules": []})
+            "expected_recommendation": recommendation, "basis": recommendation["reason"], "policy_rules": []})
+        save(output / "contexts" / f"{sid}.json", context)
         acl_cases.append(sid)
 
     # Two operational-only interface changes must not be treated as config drift.
@@ -247,6 +266,7 @@ def main() -> int:
     policy = yaml.safe_load((output / "policy.yml").read_text(encoding="utf-8"))
     policy["required_mtu"] = {router: {"eth1": 9500, "eth2": 9500}
                                for router in ("r1", "r2", "r3")}
+    policy["required_bgp_local_preference"] = {router: {"RM-BGP 10": 100} for router in ("r1", "r2", "r3")}
     save(output / "policy.yml", policy)
     save(output / "scenarios.json", scenarios)
     save(output / "ground_truth.json", truth)
@@ -254,10 +274,9 @@ def main() -> int:
         "schema_version": 1, "generated_by": GENERATOR_ID,
         "simulated": True, "held_out": False,
         "seed_scenarios": 8, "scenario_count": 40,
-        "generated_scenario_ids": mtu_cases + ip_cases + ospf_cases + bgp_cases + acl_cases + operational_cases,
+        "generated_scenario_ids": mtu_cases + route_cases + bgp_cases + acl_cases + operational_cases,
         "families": {"mtu-policy-violation": len(mtu_cases),
-                     "interface-address-drift": len(ip_cases),
-                     "ospf-configuration-drift": len(ospf_cases),
+                     "static-route-drift": len(route_cases),
                      "bgp-local-preference": len(bgp_cases),
                      "access-list-change": len(acl_cases),
                      "operational-only": len(operational_cases)},

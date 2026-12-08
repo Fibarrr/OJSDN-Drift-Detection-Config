@@ -32,7 +32,7 @@
     "mtu_observed": {
       "value": 9000,
       "source": {
-        "kind": "FRR_CONFIG",
+        "kind": "INTERFACE_STATUS",
         "ref": "fixture://expanded/S08/observed-mtu",
         "simulated": true
       },

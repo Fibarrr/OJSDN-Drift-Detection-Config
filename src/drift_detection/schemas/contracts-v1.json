@@ -168,6 +168,23 @@
             "minLength": 1
           },
           "uniqueItems": true
+        },
+        "traffic_acls": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "interface": {"type": "string", "pattern": "^[A-Za-z0-9_.:-]+$"},
+              "priority": {"type": "integer", "minimum": 1, "maximum": 65535},
+              "source": {"type": "string", "format": "ipv4-prefix"},
+              "destination": {"type": "string", "format": "ipv4-prefix"},
+              "protocol": {"const": "icmp"},
+              "action": {"enum": ["drop", "pass"]}
+            },
+            "required": ["interface", "priority", "source", "destination", "protocol", "action"],
+            "additionalProperties": false
+          },
+          "uniqueItems": true
         }
       },
       "required": [
@@ -449,6 +466,7 @@
               "enum": [
                 "GIT_CONFIG",
                 "FRR_CONFIG",
+                "TC_CONFIG",
                 "RIB",
                 "FIB",
                 "INTERFACE_STATUS",

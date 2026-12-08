@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "scenario_id": "S37",
+  "drift_id": "S37-D01",
+  "device": "r1",
+  "policy_id": "fixture-policy-v1",
+  "drift_report": {
+    "schema_version": 1,
+    "baseline": "intent/baseline.yml",
+    "collected_at": "2026-11-19T12:00:00+00:00",
+    "drift_count": 1,
+    "drift": [
+      {
+        "kind": "attribute_changed",
+        "object": "router/r1",
+        "attribute": "access_lists",
+        "expected": [
+          "access-list BGP-LOOPBACK-ACL permit 10.255.0.0/24"
+        ],
+        "observed": [
+          "access-list BGP-LOOPBACK-ACL permit 10.255.0.0/16"
+        ]
+      }
+    ]
+  },
+  "evidence": {}
+}

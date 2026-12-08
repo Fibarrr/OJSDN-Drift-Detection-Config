@@ -7,6 +7,8 @@ ospf:
 routers:
   r1:
     router_id: 10.255.0.1
+    traffic_acl_interfaces: [eth1]
+    traffic_acls: []
     interfaces:
       lo:
         addresses:

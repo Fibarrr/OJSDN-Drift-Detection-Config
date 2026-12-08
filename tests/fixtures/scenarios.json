@@ -5,7 +5,9 @@
   },
   {
     "scenario_id": "S01",
-    "mutations": []
+    "mutations": [],
+    "text_before": "cosmetic/before.conf",
+    "text_after": "cosmetic/after.conf"
   },
   {
     "scenario_id": "S02",

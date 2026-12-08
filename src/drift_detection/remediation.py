@@ -32,7 +32,15 @@ reachability, or safety checks. Missing or contradictory evidence requires
 UNCERTAIN / REVIEW_REQUIRED. A valid approved emergency may PROPOSE_GIT_UPDATE;
 a proven policy violation may PROPOSE_REVERT only with verified restoration.
 Never execute anything or output commands. Copy request identity fields exactly.
-Cite evidence IDs supporting the decision. Return only the recommendation JSON
+Cite only exact keys from context.evidence in evidence_refs, not source.ref
+values, paths, or keys prefixed with evidence. Cite every fact needed for the
+chosen action. For PROPOSE_REVERT, include the available evidence confirming
+both restored configuration and restored connectivity, as well as the evidence
+for the policy violation. When the context contains restore_connectivity_verified
+and restored_config_verified, cite both exact keys for PROPOSE_REVERT.
+For a traffic ACL violation cite traffic_policy, traffic_observed, traffic_blocked,
+and traffic_probe_scope when they are available.
+Return only the recommendation JSON
 matching the supplied schema, with decision_time_ms null (measured by caller)."""
 
 
@@ -76,14 +84,24 @@ class OllamaClassifier:
             match = next((item for item in models if item.get("name") == self.model), None)
             if match is None:
                 raise ValueError(f"model {self.model!r} is not installed in Ollama")
+            version = self._request('/api/version').get('version')
+            if not isinstance(version, str) or not version:
+                raise ValueError('Ollama server version is unavailable')
             return {"model": self.model, "digest": match.get("digest"),
-                    "details": match.get("details"), "url": self.url}
+                    "details": match.get("details"), "url": self.url, "ollama_version": version}
         except (OSError, ValueError, URLError) as error:
             raise ModelError(f"Ollama preflight failed: {error}") from error
 
     def classify(self, context: dict[str, Any], policy: dict[str, Any]) -> dict[str, Any]:
         validate_contract("decision_context", context)
         schema = contract_schema("recommendation")["$defs"]["recommendation"]
+        for key in ("schema_version", "scenario_id", "drift_id", "device", "policy_id"):
+            schema["properties"][key]["const"] = context[key]
+        evidence_ids = sorted(context["evidence"])
+        if evidence_ids:
+            schema["properties"]["evidence_refs"]["items"]["enum"] = evidence_ids
+        else:
+            schema["properties"]["evidence_refs"]["maxItems"] = 0
         request = {"model": self.model, "stream": False, "format": schema,
             "options": {"temperature": 0, "seed": 0, "num_predict": 1024},
             "messages": [{"role": "system", "content": SYSTEM_PROMPT},
@@ -95,15 +113,16 @@ class OllamaClassifier:
         try:
             response = self._request("/api/chat", request)
             audit["response"] = response
-            if response.get("done") is not True or response.get("done_reason") == "length":
-                raise ValueError("Ollama output is incomplete")
-            candidate = json.loads(response["message"]["content"])
-            validate_exchange(context, candidate)
+            # Token usage is valuable even when the model response is invalid.
             for field, key in (("prompt_eval_count", "input"), ("eval_count", "output")):
                 count = response.get(field)
                 if count is not None and (type(count) is not int or count < 0):
                     raise ValueError(f"invalid token count: {field}")
                 audit["tokens"][key] = count
+            if response.get("done") is not True or response.get("done_reason") == "length":
+                raise ValueError("Ollama output is incomplete")
+            candidate = json.loads(response["message"]["content"])
+            validate_exchange(context, candidate)
             candidate["decision_time_ms"] = (perf_counter() - started) * 1000
             audit["recommendation"] = candidate
             return audit
@@ -125,6 +144,15 @@ def validate_policy(policy: dict[str, Any]) -> None:
         raise ValueError("policy scope must be fixture_only or lab_only")
     if policy.get("default_mode") != "dry_run":
         raise ValueError("policy must default to dry_run")
+    preferences = policy.get("required_bgp_local_preference", {})
+    if not isinstance(preferences, dict):
+        raise ValueError("required_bgp_local_preference must be a router/route-map mapping")
+    for router, maps in preferences.items():
+        if not isinstance(router, str) or not isinstance(maps, dict):
+            raise ValueError("invalid BGP preference policy")
+        for route_map, value in maps.items():
+            if not isinstance(route_map, str) or type(value) is not int or not 0 <= value <= 4294967295:
+                raise ValueError("invalid BGP preference policy")
     age = policy.get("max_evidence_age_seconds", 120)
     if type(age) is not int or not 1 <= age <= 3600:
         raise ValueError("max_evidence_age_seconds must be 1..3600")
@@ -183,6 +211,60 @@ def _assessment(classification: str, recommendation: str, reason: str,
             "reason": reason, "evidence_refs": refs or []}
 
 
+def _bgp_preference_change(item: dict[str, Any]) -> tuple[str, int, int] | None:
+    if item.get("kind") != "attribute_changed" or item.get("attribute") != "routing_policies":
+        return None
+    before, after = item.get("expected"), item.get("observed")
+    if not isinstance(before, (tuple, list)) or not isinstance(after, (tuple, list)):
+        return None
+    removed, added = set(before) - set(after), set(after) - set(before)
+    if len(removed) != 1 or len(added) != 1:
+        return None
+    old, new = next(iter(removed)), next(iter(added))
+    import re
+    old_match = re.fullmatch(r"set local-preference (\d+)", old)
+    new_match = re.fullmatch(r"set local-preference (\d+)", new)
+    if (len([line for line in before if line.startswith("set local-preference ")]) != 1
+            or len([line for line in after if line.startswith("set local-preference ")]) != 1):
+        return None
+    headers = [re.fullmatch(r"route-map ([A-Za-z0-9_.-]+) permit (\d+)", line)
+               for line in before if line.startswith("route-map ")]
+    if not old_match or not new_match or len(headers) != 1 or headers[0] is None:
+        return None
+    return f"{headers[0].group(1)} {headers[0].group(2)}", int(old_match.group(1)), int(new_match.group(1))
+
+
+def _traffic_drop_change(item: dict[str, Any], device: str) -> dict[str, Any] | None:
+    if (item.get('kind') != 'attribute_changed' or item.get('object') != f'router/{device}'
+            or item.get('attribute') != 'traffic_acls' or item.get('expected') not in ([], ())):
+        return None
+    rows = item.get('observed')
+    if (not isinstance(rows, (tuple, list)) or len(rows) != 1
+            or not isinstance(rows[0], (tuple, list)) or len(rows[0]) != 6):
+        return None
+    interface, priority, source, destination, protocol, action = rows[0]
+    import re
+    if (not isinstance(interface, str) or not re.fullmatch(r'[A-Za-z0-9_.:-]+', interface)
+            or type(priority) is not int or not 1 <= priority <= 65535
+            or protocol != 'icmp' or action != 'drop'):
+        return None
+    try:
+        source = str(ipaddress.IPv4Network(source, strict=True))
+        destination = str(ipaddress.IPv4Network(destination, strict=True))
+    except (ValueError, TypeError):
+        return None
+    return {'interface': interface, 'priority': priority, 'source': source,
+            'destination': destination, 'protocol': protocol, 'action': action}
+
+
+def _flow_in_rule(flow: dict[str, Any], rule: dict[str, Any]) -> bool:
+    try:
+        return (ipaddress.IPv4Address(flow['source']) in ipaddress.IPv4Network(rule['source'])
+                and ipaddress.IPv4Address(flow['destination']) in ipaddress.IPv4Network(rule['destination']))
+    except (KeyError, ValueError, TypeError):
+        return False
+
+
 def assess_context(context: dict[str, Any], policy: dict[str, Any], *,
                    now: datetime | None = None, allow_simulated: bool = False) -> dict[str, Any]:
     validate_contract("decision_context", context)
@@ -220,10 +302,50 @@ def assess_context(context: dict[str, Any], policy: dict[str, Any], *,
             return _assessment("COSMETIC", "NO_ACTION", "Only representation changed.", refs)
         return unknown("No configuration drift; cosmetic evidence is incomplete.")
 
-    def restoration_verified() -> bool:
+    def restoration_verified(source: str = "FRR_CONFIG") -> bool:
         if not fact("restore_connectivity_verified", "PROBE", True):
             return False
-        return policy["scope"] == "fixture_only" or fact("restored_config_verified", "FRR_CONFIG", True)
+        return policy["scope"] == "fixture_only" or fact("restored_config_verified", source, True)
+
+    traffic_rule = _traffic_drop_change(drift[0], context['device']) if len(drift) == 1 else None
+    if traffic_rule:
+        flows = policy.get('required_traffic_flows', [])
+        if not isinstance(flows, list):
+            return unknown('Traffic policy is unavailable.')
+        matching = [flow for flow in flows if isinstance(flow, dict)
+                    and flow.get('device') == context['device']
+                    and flow.get('interface') == traffic_rule['interface']
+                    and flow.get('protocol') == 'icmp'
+                    and _flow_in_rule(flow, traffic_rule)]
+        if len(matching) != 1 or not fact('traffic_policy', 'POLICY', matching[0]) \
+                or not fact('traffic_observed', 'TC_CONFIG', traffic_rule) \
+                or not fact('traffic_blocked', 'PROBE', True) \
+                or not fact('traffic_probe_scope', 'PROBE', matching[0]):
+            return unknown('Traffic policy, filter or probe evidence is incomplete.')
+        refs = ['traffic_policy', 'traffic_observed', 'traffic_blocked', 'traffic_probe_scope']
+        action = 'PROPOSE_REVERT' if restoration_verified('TC_CONFIG') else 'REVIEW_REQUIRED'
+        if action == 'PROPOSE_REVERT':
+            refs += ['restore_connectivity_verified']
+            if policy['scope'] != 'fixture_only':
+                refs += ['restored_config_verified']
+        return _assessment('POLICY_VIOLATION', action, 'Traffic ACL blocks a required flow.', refs)
+
+    preference = _bgp_preference_change(drift[0]) if len(drift) == 1 else None
+    if preference and drift[0].get("object") == f"router/{context['device']}":
+        route_map, expected, actual = preference
+        required = policy.get("required_bgp_local_preference", {}).get(context["device"], {}).get(route_map)
+        refs = ["bgp_preference_required", "bgp_preference_observed"]
+        if (type(required) is not int or required != expected
+                or not fact(refs[0], "POLICY", required)
+                or not fact(refs[1], "FRR_CONFIG", actual)):
+            return unknown("BGP preference policy or observation evidence is incomplete.")
+        path_verified = fact("bgp_path_restoration_verified", "RIB", True)
+        action = "PROPOSE_REVERT" if restoration_verified() and path_verified else "REVIEW_REQUIRED"
+        if action == "PROPOSE_REVERT":
+            refs += ["restore_connectivity_verified", "bgp_path_restoration_verified"]
+            if policy["scope"] != "fixture_only":
+                refs += ["restored_config_verified"]
+        return _assessment("POLICY_VIOLATION", action, "BGP local preference differs from fixed policy.", refs)
 
     if len(drift) == 1 and drift[0]["kind"] == "attribute_changed" and drift[0]["attribute"] == "mtu":
         item = drift[0]
@@ -236,9 +358,9 @@ def assess_context(context: dict[str, Any], policy: dict[str, Any], *,
         refs = ["mtu_required", "mtu_observed"]
         if (required != item["expected"] or type(required) is not int
                 or not fact(refs[0], "POLICY", required)
-                or not fact(refs[1], "FRR_CONFIG", item["observed"])):
+                or not fact(refs[1], "INTERFACE_STATUS", item["observed"])):
             return unknown("MTU policy or observation evidence is incomplete.")
-        action = "PROPOSE_REVERT" if restoration_verified() else "REVIEW_REQUIRED"
+        action = "PROPOSE_REVERT" if restoration_verified("INTERFACE_STATUS") else "REVIEW_REQUIRED"
         if action == "PROPOSE_REVERT":
             refs += ["restore_connectivity_verified"]
             if policy["scope"] != "fixture_only":
@@ -359,7 +481,24 @@ def build_proposal(context: dict[str, Any], validation: dict[str, Any],
     wanted = deepcopy(baseline)
     config = observed["routers"][device]["configuration"]
     target = deepcopy(config)
-    if len(drift) == 1 and drift[0].get("attribute") == "mtu":
+    traffic_rule = _traffic_drop_change(drift[0], device) if len(drift) == 1 else None
+    preference = _bgp_preference_change(drift[0]) if len(drift) == 1 else None
+    if traffic_rule:
+        if decision['recommendation'] != 'PROPOSE_REVERT' or traffic_rule not in target['traffic_acls']:
+            raise ValueError('unsupported traffic ACL proposal')
+        target['traffic_acls'].remove(traffic_rule)
+        commands = [['tc', 'filter', 'del', 'dev', traffic_rule['interface'], 'ingress',
+                     'protocol', 'ip', 'pref', str(traffic_rule['priority'])]]
+    elif preference:
+        if decision["recommendation"] != "PROPOSE_REVERT":
+            raise ValueError("BGP preference Git updates are unsupported")
+        route_map, old_value, new_value = preference
+        name, sequence = route_map.split()
+        target["routing_policies"] = [f"set local-preference {old_value}" if line == f"set local-preference {new_value}" else line
+                                      for line in target["routing_policies"]]
+        commands = [["vtysh", "-c", "configure terminal", "-c", f"route-map {name} permit {sequence}",
+                     "-c", f"set local-preference {old_value}", "-c", "end"]]
+    elif len(drift) == 1 and drift[0].get("attribute") == "mtu":
         if decision["recommendation"] != "PROPOSE_REVERT":
             raise ValueError("MTU Git updates are unsupported")
         _, _, name = drift[0]["object"].split("/")

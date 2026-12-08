@@ -1,0 +1,8 @@
+{
+  "scenario_id": "mtu-lower",
+  "operation": "set_mtu",
+  "device": "r1",
+  "interface": "eth1",
+  "mtu": 9000,
+  "probe_target": "10.0.12.2"
+}

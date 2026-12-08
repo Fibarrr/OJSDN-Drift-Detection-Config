@@ -119,25 +119,6 @@ def update_truth(fixtures: Path, baseline: dict) -> None:
     for row in truth:
         row["expected_report"]["baseline"] = "intent/baseline.yml"
         row["expected_report"]["collected_at"] = STAMP
-    for sid in (f"S{i:02d}" for i in range(20, 26)):
-        change = by_id[sid]["expected_report"]["drift"][0]
-        _, router, interface = change["object"].split("/")
-        change["expected"] = baseline["routers"][router]["interfaces"][interface]["addresses"]
-    ospf_cases = (("S26", "r1", "0.0.0.1"), ("S27", "r2", "0.0.0.1"),
-                  ("S28", "r3", "0.0.0.1"), ("S29", "r1", "0.0.0.2"))
-    for sid, router, new_area in ospf_cases:
-        networks = sorted([[prefix, baseline["ospf"]["area"]]
-                           for prefix in baseline["routers"][router]["ospf"]["networks"]])
-        updated = [[prefix, new_area if index == 0 else area]
-                   for index, (prefix, area) in enumerate(networks)]
-        drift = {"kind": "attribute_changed", "object": f"router/{router}", "attribute": "ospf",
-            "expected": {"router_id": baseline["routers"][router]["router_id"],
-                "networks": networks, "passive_interfaces": sorted(baseline["ospf"]["passive_interfaces"])},
-            "observed": {"router_id": baseline["routers"][router]["router_id"],
-                "networks": updated, "passive_interfaces": sorted(baseline["ospf"]["passive_interfaces"])}}
-        report = by_id[sid]["expected_report"]
-        report["drift_count"] = 1
-        report["drift"] = [drift]
     write(fixtures / "ground_truth.json", truth)
 
 

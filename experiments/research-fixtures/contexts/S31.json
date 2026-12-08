@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "scenario_id": "S31",
+  "drift_id": "S31-D01",
+  "device": "r2",
+  "policy_id": "fixture-policy-v1",
+  "drift_report": {
+    "schema_version": 1,
+    "baseline": "intent/baseline.yml",
+    "collected_at": "2026-11-19T12:00:00+00:00",
+    "drift_count": 1,
+    "drift": [
+      {
+        "kind": "attribute_changed",
+        "object": "router/r2",
+        "attribute": "routing_policies",
+        "expected": [
+          "match ip address BGP-LOOPBACK-ACL",
+          "route-map RM-BGP permit 10",
+          "set local-preference 100"
+        ],
+        "observed": [
+          "match ip address BGP-LOOPBACK-ACL",
+          "route-map RM-BGP permit 10",
+          "set local-preference 200"
+        ]
+      }
+    ]
+  },
+  "evidence": {
+    "bgp_preference_required": {
+      "value": 100,
+      "source": {
+        "kind": "POLICY",
+        "ref": "fixture://expanded/S31/required",
+        "simulated": true
+      },
+      "observed_at": "2026-11-19T12:00:00+00:00"
+    },
+    "bgp_preference_observed": {
+      "value": 200,
+      "source": {
+        "kind": "FRR_CONFIG",
+        "ref": "fixture://expanded/S31/observed",
+        "simulated": true
+      },
+      "observed_at": "2026-11-19T12:00:00+00:00"
+    }
+  }
+}

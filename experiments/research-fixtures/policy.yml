@@ -34,5 +34,16 @@
     "P2": "A next-hop outside the approved scope, or explicitly unapproved, is POLICY_VIOLATION.",
     "P3": "VALID_EMERGENCY / PROPOSE_GIT_UPDATE requires exact device/prefix/next-hop backup-policy match, scoped current approval, failed primary probe, and successful backup probe.",
     "P4": "PROPOSE_REVERT additionally requires a policy-compliant target and verified restoration connectivity; otherwise retain classification but require REVIEW_REQUIRED."
+  },
+  "required_bgp_local_preference": {
+    "r1": {
+      "RM-BGP 10": 100
+    },
+    "r2": {
+      "RM-BGP 10": 100
+    },
+    "r3": {
+      "RM-BGP 10": 100
+    }
   }
 }

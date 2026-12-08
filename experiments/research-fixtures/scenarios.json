@@ -5,7 +5,9 @@
   },
   {
     "scenario_id": "S01",
-    "mutations": []
+    "mutations": [],
+    "text_before": "cosmetic/before.conf",
+    "text_after": "cosmetic/after.conf"
   },
   {
     "scenario_id": "S02",
@@ -331,189 +333,221 @@
   },
   {
     "scenario_id": "S20",
+    "family": "static-route-drift",
     "mutations": [
       {
         "path": [
           "routers",
           "r1",
           "configuration",
-          "interfaces",
-          "eth1",
-          "addresses"
+          "static_routes",
+          0
         ],
-        "value": [
-          "10.0.101.1/30"
-        ]
+        "value": {
+          "prefix": "203.0.113.0/24",
+          "next_hop": "10.0.12.3",
+          "distance": 1
+        }
       }
-    ],
-    "family": "interface-address-drift"
+    ]
   },
   {
     "scenario_id": "S21",
+    "family": "static-route-drift",
     "mutations": [
       {
         "path": [
           "routers",
           "r1",
           "configuration",
-          "interfaces",
-          "eth2",
-          "addresses"
+          "static_routes",
+          0
         ],
-        "value": [
-          "10.0.102.1/30"
-        ]
+        "value": {
+          "prefix": "203.0.113.0/24",
+          "next_hop": "10.0.12.4",
+          "distance": 1
+        }
       }
-    ],
-    "family": "interface-address-drift"
+    ]
   },
   {
     "scenario_id": "S22",
+    "family": "static-route-drift",
     "mutations": [
       {
         "path": [
           "routers",
-          "r2",
+          "r1",
           "configuration",
-          "interfaces",
-          "eth1",
-          "addresses"
+          "static_routes",
+          0
         ],
-        "value": [
-          "10.0.103.1/30"
-        ]
+        "value": {
+          "prefix": "203.0.113.0/24",
+          "next_hop": "10.0.12.5",
+          "distance": 1
+        }
       }
-    ],
-    "family": "interface-address-drift"
+    ]
   },
   {
     "scenario_id": "S23",
+    "family": "static-route-drift",
     "mutations": [
       {
         "path": [
           "routers",
-          "r2",
+          "r1",
           "configuration",
-          "interfaces",
-          "eth2",
-          "addresses"
+          "static_routes",
+          0
         ],
-        "value": [
-          "10.0.104.1/30"
-        ]
+        "value": {
+          "prefix": "203.0.113.0/24",
+          "next_hop": "10.0.12.6",
+          "distance": 1
+        }
       }
-    ],
-    "family": "interface-address-drift"
+    ]
   },
   {
     "scenario_id": "S24",
+    "family": "static-route-drift",
     "mutations": [
       {
         "path": [
           "routers",
-          "r3",
+          "r1",
           "configuration",
-          "interfaces",
-          "eth1",
-          "addresses"
+          "static_routes",
+          0
         ],
-        "value": [
-          "10.0.105.1/30"
-        ]
+        "value": {
+          "prefix": "203.0.113.0/24",
+          "next_hop": "10.0.12.2",
+          "distance": 2
+        }
       }
-    ],
-    "family": "interface-address-drift"
+    ]
   },
   {
     "scenario_id": "S25",
+    "family": "static-route-drift",
     "mutations": [
       {
         "path": [
           "routers",
-          "r3",
+          "r1",
           "configuration",
-          "interfaces",
-          "eth2",
-          "addresses"
+          "static_routes",
+          0
         ],
-        "value": [
-          "10.0.106.1/30"
-        ]
+        "value": {
+          "prefix": "203.0.113.0/24",
+          "next_hop": "10.0.12.2",
+          "distance": 3
+        }
       }
-    ],
-    "family": "interface-address-drift"
+    ]
   },
   {
     "scenario_id": "S26",
+    "family": "static-route-drift",
     "mutations": [
       {
         "path": [
           "routers",
           "r1",
           "configuration",
-          "ospf",
-          "networks",
-          0,
-          "area"
+          "static_routes",
+          0
         ],
-        "value": "0.0.0.1"
+        "value": {
+          "prefix": "203.0.113.0/24",
+          "next_hop": "10.0.12.2",
+          "distance": 4
+        }
       }
-    ],
-    "family": "ospf-configuration-drift"
+    ]
   },
   {
     "scenario_id": "S27",
-    "mutations": [
-      {
-        "path": [
-          "routers",
-          "r2",
-          "configuration",
-          "ospf",
-          "networks",
-          0,
-          "area"
-        ],
-        "value": "0.0.0.1"
-      }
-    ],
-    "family": "ospf-configuration-drift"
-  },
-  {
-    "scenario_id": "S28",
-    "mutations": [
-      {
-        "path": [
-          "routers",
-          "r3",
-          "configuration",
-          "ospf",
-          "networks",
-          0,
-          "area"
-        ],
-        "value": "0.0.0.1"
-      }
-    ],
-    "family": "ospf-configuration-drift"
-  },
-  {
-    "scenario_id": "S29",
+    "family": "static-route-drift",
     "mutations": [
       {
         "path": [
           "routers",
           "r1",
           "configuration",
-          "ospf",
-          "networks",
-          0,
-          "area"
+          "static_routes"
         ],
-        "value": "0.0.0.2"
+        "value": [
+          {
+            "prefix": "203.0.113.0/24",
+            "next_hop": "10.0.12.2",
+            "distance": 1
+          },
+          {
+            "prefix": "198.51.0.0/24",
+            "next_hop": "10.0.12.2",
+            "distance": 1
+          }
+        ]
       }
-    ],
-    "family": "ospf-configuration-drift"
+    ]
+  },
+  {
+    "scenario_id": "S28",
+    "family": "static-route-drift",
+    "mutations": [
+      {
+        "path": [
+          "routers",
+          "r1",
+          "configuration",
+          "static_routes"
+        ],
+        "value": [
+          {
+            "prefix": "203.0.113.0/24",
+            "next_hop": "10.0.12.2",
+            "distance": 1
+          },
+          {
+            "prefix": "198.51.1.0/24",
+            "next_hop": "10.0.12.2",
+            "distance": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "scenario_id": "S29",
+    "family": "static-route-drift",
+    "mutations": [
+      {
+        "path": [
+          "routers",
+          "r1",
+          "configuration",
+          "static_routes"
+        ],
+        "value": [
+          {
+            "prefix": "203.0.113.0/24",
+            "next_hop": "10.0.12.2",
+            "distance": 1
+          },
+          {
+            "prefix": "198.51.2.0/24",
+            "next_hop": "10.0.12.2",
+            "distance": 1
+          }
+        ]
+      }
+    ]
   },
   {
     "scenario_id": "S30",

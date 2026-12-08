@@ -37,6 +37,65 @@ def candidate(sid):
 
 
 class PolicyTests(unittest.TestCase):
+    def test_traffic_acl_revert_needs_policy_probe_and_restoration(self):
+        baseline = yaml.safe_load((ROOT / 'intent/baseline.yml').read_text())
+        from drift_detection.graph import intended_state
+        observed = intended_state(baseline)
+        observed['collected_at'] = NOW.isoformat()
+        rule = {'interface': 'eth1', 'priority': 100, 'source': '10.0.12.2/32',
+                'destination': '10.0.12.1/32', 'protocol': 'icmp', 'action': 'drop'}
+        observed['routers']['r1']['configuration']['traffic_acls'] = [rule]
+        rules = policy()
+        flow = {'device': 'r1', 'interface': 'eth1', 'source': '10.0.12.2',
+                'destination': '10.0.12.1', 'protocol': 'icmp'}
+        rules['required_traffic_flows'] = [flow]
+        def fact(value, kind):
+            return {'value': value, 'source': {'kind': kind, 'ref': 'fixture://acl', 'simulated': True},
+                    'observed_at': NOW.isoformat()}
+        evidence = {'traffic_policy': fact(flow, 'POLICY'), 'traffic_observed': fact(rule, 'TC_CONFIG'),
+                    'traffic_blocked': fact(True, 'PROBE'), 'traffic_probe_scope': fact(flow, 'PROBE'),
+                    'restore_connectivity_verified': fact(True, 'PROBE')}
+        result = run_pipeline(baseline, observed, rules, RuleClassifier(), scenario_id='acl',
+                              device='r1', evidence=evidence, allow_simulated=True, now=NOW)
+        self.assertEqual(result['validation']['recommendation']['recommendation'], 'PROPOSE_REVERT')
+        self.assertEqual(result['proposal']['commands_preview'][0][-1], '100')
+        del evidence['traffic_blocked']
+        result = run_pipeline(baseline, observed, rules, RuleClassifier(), scenario_id='acl',
+                              device='r1', evidence=evidence, allow_simulated=True, now=NOW)
+        self.assertEqual(result['validation']['recommendation']['recommendation'], 'REVIEW_REQUIRED')
+
+    def test_bgp_preference_revert_needs_policy_and_restoration_evidence(self):
+        baseline = read('baseline.json')
+        router = baseline['routers']['r1']
+        router['bgp'] = ['neighbor 10.0.12.2 route-map EDGE in']
+        router['routing_policies'] = ['route-map EDGE permit 10', 'set local-preference 100']
+        from drift_detection.graph import intended_state
+        observed = intended_state(baseline)
+        observed['collected_at'] = NOW.isoformat()
+        observed['routers']['r1']['configuration']['routing_policies'][-1] = 'set local-preference 200'
+        rules = policy()
+        rules['required_bgp_local_preference'] = {'r1': {'EDGE 10': 100}}
+        def fact(value, kind):
+            return {'value': value, 'source': {'kind': kind, 'ref': 'fixture://bgp', 'simulated': True},
+                    'observed_at': NOW.isoformat()}
+        evidence = {'bgp_preference_required': fact(100, 'POLICY'),
+                    'bgp_preference_observed': fact(200, 'FRR_CONFIG'),
+                    'restore_connectivity_verified': fact(True, 'PROBE'),
+                    'bgp_path_restoration_verified': fact(True, 'RIB')}
+        result = run_pipeline(baseline, observed, rules, RuleClassifier(), scenario_id='bgp',
+                              device='r1', evidence=evidence, allow_simulated=True, now=NOW)
+        self.assertEqual(result['validation']['recommendation']['recommendation'], 'PROPOSE_REVERT')
+        self.assertIn('set local-preference 100', result['proposal']['commands_preview'][0])
+        del evidence['bgp_path_restoration_verified']
+        result = run_pipeline(baseline, observed, rules, RuleClassifier(), scenario_id='bgp',
+                              device='r1', evidence=evidence, allow_simulated=True, now=NOW)
+        self.assertEqual(result['validation']['recommendation']['recommendation'], 'REVIEW_REQUIRED')
+        del evidence['restore_connectivity_verified']
+        result = run_pipeline(baseline, observed, rules, RuleClassifier(), scenario_id='bgp',
+                              device='r1', evidence=evidence, allow_simulated=True, now=NOW)
+        self.assertEqual(result['validation']['recommendation']['recommendation'], 'REVIEW_REQUIRED')
+        self.assertEqual(result['proposal']['patch'], '')
+
     def test_rules_match_independent_labels(self):
         for truth in read('ground_truth.json'):
             if truth['expected_recommendation'] is None:
@@ -122,6 +181,15 @@ class PolicyTests(unittest.TestCase):
 
 
 class OllamaTests(unittest.TestCase):
+    def test_invalid_model_response_still_records_token_usage(self):
+        client = OllamaClassifier()
+        response = {'done': True, 'message': {'content': 'invalid JSON'},
+                    'prompt_eval_count': 100, 'eval_count': 20}
+        with patch.object(client, '_request', return_value=response):
+            with self.assertRaises(ModelError) as raised:
+                client.classify(read('contexts/S05.json'), policy())
+        self.assertEqual(raised.exception.audit['tokens'], {'input': 100, 'output': 20})
+
     def test_adapter_posts_structured_json_and_retains_raw_output(self):
         context = read('contexts/S05.json')
         reply = {'done': True, 'message': {'content': json.dumps(candidate('S05'))},
@@ -134,6 +202,10 @@ class OllamaTests(unittest.TestCase):
         self.assertEqual(request.full_url, 'http://127.0.0.1:11434/api/chat')
         self.assertIs(payload['stream'], False)
         self.assertIn('classification', payload['format']['properties'])
+        self.assertEqual(payload['format']['properties']['scenario_id']['const'], context['scenario_id'])
+        self.assertEqual(payload['format']['properties']['drift_id']['const'], context['drift_id'])
+        self.assertEqual(payload['format']['properties']['evidence_refs']['items']['enum'],
+                         sorted(context['evidence']))
         self.assertNotIn('$defs', payload['format'])
         self.assertNotIn('tools', payload)
         self.assertEqual(payload['options']['temperature'], 0)
@@ -166,8 +238,10 @@ class OllamaTests(unittest.TestCase):
         with patch.object(client, '_request', return_value={'models': []}):
             with self.assertRaises(ModelError):
                 client.preflight()
-        with patch.object(client, '_request', return_value={'models': [{'name': 'mistral:7b', 'digest': 'sha256:test'}]}):
-            self.assertEqual(client.preflight()['digest'], 'sha256:test')
+        with patch.object(client, '_request', side_effect=[{'models': [{'name': 'mistral:7b', 'digest': 'sha256:test'}]}, {'version': 'test-version'}]):
+            metadata = client.preflight()
+            self.assertEqual(metadata['digest'], 'sha256:test')
+            self.assertEqual(metadata['ollama_version'], 'test-version')
 
 
 class PipelineTests(unittest.TestCase):
