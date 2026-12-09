@@ -6,10 +6,11 @@ import unittest
 
 import yaml
 
-from drift_detection.experiments import RuleClassifier, replay_fixtures
+from drift_detection.decision import RuleClassifier
+from drift_detection.evaluation.fixture_replay import replay_fixtures
 
 ROOT = Path(__file__).resolve().parents[1]
-FIXTURES = ROOT / "experiments" / "research-fixtures"
+FIXTURES = ROOT / "research" / "fixtures"
 
 
 class ResearchFixtureTests(unittest.TestCase):

@@ -55,7 +55,7 @@ def _prefix(value: Any) -> bool:
 @lru_cache(maxsize=1)
 def _schema() -> dict[str, Any]:
     schema = json.loads(
-        files("drift_detection").joinpath("schemas/contracts-v1.json").read_text(encoding="utf-8")
+        files("drift_detection").joinpath("schemas/contracts.json").read_text(encoding="utf-8")
     )
     Draft202012Validator.check_schema(schema)
     return schema

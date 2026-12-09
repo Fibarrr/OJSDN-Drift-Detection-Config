@@ -14,12 +14,12 @@ from drift_detection.parsers import (
 class ParserTests(unittest.TestCase):
     def test_extra_link_baseline_matches_router_configuration(self):
         root = Path(__file__).resolve().parents[1]
-        baseline = yaml.safe_load((root / 'intent/baseline-extra.yml').read_text())
-        topology = yaml.safe_load((root / 'topology/drift-extra.clab.yml').read_text())
+        baseline = yaml.safe_load((root / 'intent/ring-6-plus-r1-r4-baseline.yml').read_text())
+        topology = yaml.safe_load((root / 'topology/ring-6-plus-r1-r4.clab.yml').read_text())
         self.assertEqual(len(baseline['routers']), 6)
         self.assertIn({'endpoints': ['r1:eth3', 'r4:eth3']}, topology['topology']['links'])
         for router in ('r1', 'r4'):
-            parsed = parse_running_config((root / 'topology/configs-extra' / router / 'frr.conf').read_text())
+            parsed = parse_running_config((root / 'topology/configs-ring-6-plus-r1-r4' / router / 'frr.conf').read_text())
             expected = [{'prefix': prefix, 'area': baseline['ospf']['area']}
                         for prefix in sorted(baseline['routers'][router]['ospf']['networks'])]
             self.assertEqual(parsed['ospf']['networks'], expected)
@@ -27,7 +27,7 @@ class ParserTests(unittest.TestCase):
 
     def test_six_router_configs_match_declared_bgp_acl_and_ospf_intent(self):
         root = Path(__file__).resolve().parents[1]
-        baseline = yaml.safe_load((root / "intent/baseline.yml").read_text(encoding="utf-8"))
+        baseline = yaml.safe_load((root / "intent/ring-6-baseline.yml").read_text(encoding="utf-8"))
         for router, intent in baseline["routers"].items():
             with self.subTest(router=router):
                 parsed = parse_running_config(

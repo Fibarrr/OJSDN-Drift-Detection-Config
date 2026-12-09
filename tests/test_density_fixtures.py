@@ -8,7 +8,7 @@ from drift_detection.graph import build_relationship_graph, intended_state, vali
 
 
 ROOT = Path(__file__).resolve().parents[1]
-GENERATOR_PATH = ROOT / "experiments" / "generate_density_fixtures.py"
+GENERATOR_PATH = ROOT / "research" / "generators" / "generate_density_fixtures.py"
 SPEC = importlib.util.spec_from_file_location("density_fixture_generator", GENERATOR_PATH)
 assert SPEC is not None and SPEC.loader is not None
 GENERATOR = importlib.util.module_from_spec(SPEC)
@@ -17,7 +17,7 @@ SPEC.loader.exec_module(GENERATOR)
 
 class DensityFixtureTests(unittest.TestCase):
     def test_profiles_build_valid_six_router_graphs_at_declared_densities(self):
-        baseline = yaml.safe_load((ROOT / "intent/baseline.yml").read_text(encoding="utf-8"))
+        baseline = yaml.safe_load((ROOT / "intent/ring-6-baseline.yml").read_text(encoding="utf-8"))
         expected_links = {"sparse": 7, "medium": 10, "dense": 15}
 
         for profile, edges in GENERATOR.PROFILES.items():

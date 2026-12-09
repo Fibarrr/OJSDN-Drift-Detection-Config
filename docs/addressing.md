@@ -26,4 +26,4 @@ The six FRR routers form one ring. Each point-to-point link uses a `/30` from `1
 | r5 | `10.255.0.5` | `10.255.0.5/32` |
 | r6 | `10.255.0.6` | `10.255.0.6/32` |
 
-Interface MTU follows the current Containerlab Linux-node default: `9500` on veth links and `65536` on loopbacks. These values are recorded in `intent/baseline.yml` and checked by the drift detector.
+Interface MTU follows the current Containerlab Linux-node default: `9500` on veth links and `65536` on loopbacks. These values are recorded in `intent/ring-6-baseline.yml` and checked by the drift detector.

@@ -4,7 +4,7 @@ import unittest
 from drift_detection.graph import _acl_lines, _bgp_lines, evaluate_standard_acl, evaluate_traffic_acl
 
 from drift_detection.detector import detect_drift
-from drift_detection.experiments import apply_mutations
+from drift_detection.evaluation.replay import apply_mutations
 from drift_detection.graph import (intended_state, validate_snapshot, analyze_relationships,
                                    build_relationship_graph, resolve_next_hop)
 

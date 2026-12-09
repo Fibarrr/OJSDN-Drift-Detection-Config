@@ -67,7 +67,7 @@ def report(baseline: dict[str, Any], live_state: dict[str, Any]) -> dict[str, An
     drift = detect_drift(baseline, live_state)
     return {
         "schema_version": 1,
-        "baseline": baseline.get("name", "intent/baseline.yml"),
+        "baseline": baseline.get("name", "intent/ring-6-baseline.yml"),
         "collected_at": live_state.get("collected_at"),
         "drift_count": len(drift),
         "drift": drift,

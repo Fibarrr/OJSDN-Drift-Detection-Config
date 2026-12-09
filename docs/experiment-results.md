@@ -7,7 +7,7 @@ File lengkap yang dihasilkan tersimpan di direktori `artifacts/` yang diabaikan 
 - `artifacts/research-40x10-rules-v2/`
 - `artifacts/research-density-replay-v2/{sparse,medium,dense}/`
 
-Perintah untuk membuat ulang fixture dan replay tersedia di [README](../README.md#remediation-dan-eksperimen).
+Perintah untuk membuat ulang fixture dan replay tersedia di [README](../README.md#decision-dan-eksperimen).
 
 ## Dataset 40 skenario
 

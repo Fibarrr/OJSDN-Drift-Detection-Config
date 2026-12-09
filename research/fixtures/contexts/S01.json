@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "scenario_id": "S01",
+  "drift_id": "S01-D01",
+  "device": "r1",
+  "policy_id": "fixture-policy-v1",
+  "drift_report": {
+    "schema_version": 1,
+    "baseline": "intent/ring-6-baseline.yml",
+    "collected_at": "2026-11-19T12:00:00+00:00",
+    "drift_count": 0,
+    "drift": []
+  },
+  "evidence": {
+    "raw_text_changed": {
+      "value": true,
+      "source": {
+        "kind": "FRR_CONFIG",
+        "ref": "fixture://contracts/cosmetic/after.conf",
+        "simulated": true
+      },
+      "observed_at": "2026-11-19T12:00:00+00:00"
+    },
+    "canonical_equal": {
+      "value": true,
+      "source": {
+        "kind": "GRAPH_ANALYSIS",
+        "ref": "fixture://contracts/cosmetic/normalization",
+        "simulated": true
+      },
+      "observed_at": "2026-11-19T12:00:00+00:00"
+    }
+  }
+}

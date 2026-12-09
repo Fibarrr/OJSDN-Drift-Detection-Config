@@ -24,7 +24,7 @@ Smoke runner menyimpan probe sebelum injeksi, saat injeksi, dan setelah pemuliha
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-Perintah replay dan generator fixture ada di [README](../README.md#remediation-dan-eksperimen). Hasil angka dan penjelasan metode ada di [hasil eksperimen](experiment-results.md).
+Perintah replay dan generator fixture ada di [README](../README.md#decision-dan-eksperimen). Hasil angka dan penjelasan metode ada di [hasil eksperimen](experiment-results.md).
 
 ## Batas validasi
 

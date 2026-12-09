@@ -1,6 +1,6 @@
 # Configuration Drift Detection
 
-Prototype penelitian **Out-of-Band Configuration Drift Detection and Intent Resynchronization via Graph Differentials**. Sistem membandingkan intent jaringan dengan state yang dikumpulkan dari router, mendeteksi perubahan semantik, dan membuat rekomendasi remediation yang dibatasi policy.
+Prototype penelitian **Out-of-Band Configuration Drift Detection and Intent Resynchronization via Graph Differentials**. Sistem membandingkan intent jaringan dengan state yang dikumpulkan dari router, mendeteksi perubahan semantik, dan membuat rekomendasi keputusan yang dibatasi policy.
 
 ## Status terakhir
 
@@ -12,12 +12,12 @@ Pemeriksaan terakhir: 8 Desember 2026. Prototipe CLI, lab enam router, baseline 
 - **Pengujian kode:** 92 unit test lulus pada pemeriksaan terakhir. Run awal yang gagal dan hasil ulangan disimpan di `artifacts/`, yang diabaikan Git.
 - **Evaluasi keputusan:** replay terpisah pada dua fixture menggunakan Mistral nyata sudah berjalan. Jumlah ini terlalu kecil untuk menyimpulkan akurasi model.
 
-Daftar skenario lab dan ground truth tersedia di `experiments/lab-scenarios.json`. Skenario dengan konteks sintetis menandainya sebagai data eksperimen; hasil fixture pengembangan tidak menggantikan pengujian lab.
+Daftar skenario lab dan ground truth tersedia di `research/scenarios/lab-scenarios.json`. Skenario dengan konteks sintetis menandainya sebagai data eksperimen; hasil fixture pengembangan tidak menggantikan pengujian lab.
 
 Untuk menjalankan satu kasus pada lab ring setelah lab dan Ollama siap:
 
 ```bash
-python -m drift_detection.cli smoke --apply-scenario --scenario experiments/lab-scenarios.json --scenario-id S20 --repetitions 1 --output artifacts/lab-s20
+python -m drift_detection.cli smoke --apply-scenario --scenario research/scenarios/lab-scenarios.json --scenario-id S20 --repetitions 1 --output artifacts/lab-s20
 ```
 
 Untuk eksperimen penuh pada kedua lab proyek, dengan lima pengulangan per topologi:
@@ -31,9 +31,9 @@ Perintah batch menghasilkan manifest, `results.csv`, dan ringkasan. Ini mode usu
 ## Isi repository
 
 - `topology/`: topologi Containerlab ring dengan enam router FRRouting.
-- `intent/baseline.yml`: source of truth interface, alamat IP, MTU, static route, OSPF, BGP, ACL, dan route-map.
+- `intent/ring-6-baseline.yml`: source of truth interface, alamat IP, MTU, static route, OSPF, BGP, ACL, dan route-map.
 - `src/drift_detection/`: collector, normalisasi, graph detector, analisis hubungan, validasi rekomendasi, dan proposal dry-run.
-- `experiments/`: policy, smoke scenario, generator fixture 40 kasus, dan generator profil kepadatan graf.
+- `research/`: policy, smoke scenario, generator fixture 40 kasus, dan generator profil kepadatan graf.
 - `tests/`: unit test dan seed fixture.
 - `docs/`: rencana addressing, validasi, dan catatan hasil eksperimen.
 
@@ -52,16 +52,16 @@ py -3.12 -m venv .venv
 Containerlab perlu Docker Engine native di distro Linux/WSL agar bisa mengakses namespace router. Di mesin ini Docker Desktop merespons perintah CLI, tetapi Containerlab gagal mengambil namespace container. Distro `Ubuntu-22.04` sudah memiliki `docker.service`; matikan WSL Integration Docker Desktop untuk distro itu lewat **Docker Desktop → Settings → Resources → WSL Integration**, lalu buka ulang distro dan pastikan `docker version` mengarah ke engine native. Lab Tubes memakai nama `drift-detection-tubes` dan network management `clab-drift-detection-tubes` agar tidak berbenturan dengan stack lama dari folder Project:
 
 ```bash
-containerlab deploy -t topology/drift.clab.yml
-containerlab inspect -t topology/drift.clab.yml
+containerlab deploy -t topology/ring-6.clab.yml
+containerlab inspect -t topology/ring-6.clab.yml
 ```
 
 Dari PowerShell, collector memakai Docker CLI di WSL distro `Ubuntu-22.04` secara default. Gunakan `--wsl-distro` atau environment `DRIFT_WSL_DISTRO` bila lab berjalan di distro lain. Kumpulkan state dan bandingkan dengan baseline:
 
 ```powershell
-.\.venv\Scripts\python.exe -m drift_detection.cli collect --baseline intent/baseline.yml --output artifacts/live_state.json
-.\.venv\Scripts\python.exe -m drift_detection.cli detect --baseline intent/baseline.yml --observed artifacts/live_state.json --format json --output artifacts/drift.json
-.\.venv\Scripts\python.exe -m drift_detection.cli analyze --baseline intent/baseline.yml --observed artifacts/live_state.json --output artifacts/relationships.json
+.\.venv\Scripts\python.exe -m drift_detection.cli collect --baseline intent/ring-6-baseline.yml --output artifacts/live_state.json
+.\.venv\Scripts\python.exe -m drift_detection.cli detect --baseline intent/ring-6-baseline.yml --observed artifacts/live_state.json --format json --output artifacts/drift.json
+.\.venv\Scripts\python.exe -m drift_detection.cli analyze --baseline intent/ring-6-baseline.yml --observed artifacts/live_state.json --output artifacts/relationships.json
 ```
 
 Configuration state dipisah dari operational state; route dinamis OSPF tidak dibandingkan sebagai static-route intent.
@@ -69,12 +69,12 @@ Configuration state dipisah dari operational state; route dinamis OSPF tidak dib
 Analisis ACL trafik pada interface yang tercantum dalam baseline dapat menggunakan aliran uji JSON:
 
 ```bash
-python -m drift_detection.cli analyze --baseline intent/baseline.yml --observed artifacts/live_state.json --traffic-test-flows experiments/traffic-test-flows.json
+python -m drift_detection.cli analyze --baseline intent/ring-6-baseline.yml --observed artifacts/live_state.json --traffic-test-flows research/scenarios/smoke/traffic-test-flows.json
 ```
 
 Subset ACL trafik saat ini berupa filter ingress Linux `tc flower` untuk ICMP IPv4 dengan source, destination, prioritas, dan aksi drop atau pass. Interface yang dipantau ditetapkan oleh `traffic_acl_interfaces` dalam baseline. Hasil analisis adalah perkiraan konfigurasi; probe diperlukan untuk membuktikan perilaku paket. Sintaks filter lain dilaporkan sebagai tidak didukung.
 
-## Remediation dan eksperimen
+## Decision dan eksperimen
 
 `recommend` menjalankan pemeriksaan policy dan evidence lalu menghasilkan `decision.json` serta patch usulan. Patch tidak diterapkan otomatis. Ollama memakai server lokal dan model yang tersedia (default `mistral:7b`).
 
@@ -95,8 +95,8 @@ Context ini bersifat simulasi; label ground truth tidak dikirim ke model. Gunaka
 Bangkitkan fixture pengembangan 40 kasus dan ulangi 10 kali:
 
 ```powershell
-.\.venv\Scripts\python.exe experiments/generate_research_fixtures.py --force
-.\.venv\Scripts\python.exe -m drift_detection.cli replay --fixtures experiments/research-fixtures --policy experiments/research-fixtures/policy.yml --repetitions 10 --backend rules --output artifacts/research-40x10-rules-v2
+.\.venv\Scripts\python.exe research/generators/generate_research_fixtures.py --force
+.\.venv\Scripts\python.exe -m drift_detection.cli replay --fixtures research/fixtures --policy research/fixtures/policy.yml --repetitions 10 --backend rules --output artifacts/research-40x10-rules-v2
 ```
 
 Dataset memuat perubahan MTU, alamat interface, OSPF, local-preference BGP, ACL, perubahan operational-only, serta kasus seed/cosmetic. Hasil `rules` adalah pemeriksaan pipeline deterministik, bukan ukuran kualitas model. Kasus dibangkitkan dari fixture development dan bukan data held-out atau perubahan live yang independen.
@@ -106,7 +106,7 @@ Replay menandai drift tanpa context keputusan sebagai error dan menghasilkan `RE
 Untuk mengukur keputusan model lokal, pastikan server Ollama aktif dan model tersedia (`ollama list`), lalu jalankan replay terpisah:
 
 ```powershell
-.\.venv\Scripts\python.exe -m drift_detection.cli replay --fixtures experiments/research-fixtures --policy experiments/research-fixtures/policy.yml --repetitions 10 --backend ollama --model mistral:7b --output artifacts/research-40x10-ollama
+.\.venv\Scripts\python.exe -m drift_detection.cli replay --fixtures research/fixtures --policy research/fixtures/policy.yml --repetitions 10 --backend ollama --model mistral:7b --output artifacts/research-40x10-ollama
 ```
 
 Replay memanggil model untuk drift yang memiliki context keputusan dan untuk kasus kosmetik dengan evidence yang tersedia. Ground truth dipakai untuk penilaian hasil, bukan untuk menentukan input model. Hasilnya tetap simulasi fixture dan tidak mewakili keputusan pada jaringan live.
@@ -114,7 +114,7 @@ Replay memanggil model untuk drift yang memiliki context keputusan dan untuk kas
 Untuk replay simulasi pada tiga kepadatan graf enam-router (7, 10, dan 15 link):
 
 ```powershell
-.\.venv\Scripts\python.exe experiments/generate_density_fixtures.py
+.\.venv\Scripts\python.exe research/generators/generate_density_fixtures.py
 foreach ($density in @('sparse', 'medium', 'dense')) {
   .\.venv\Scripts\python.exe -m drift_detection.cli replay --fixtures "artifacts/research-density-fixtures/$density" --policy "artifacts/research-density-fixtures/$density/policy.yml" --repetitions 10 --backend rules --output "artifacts/research-density-replay-v2/$density"
 }

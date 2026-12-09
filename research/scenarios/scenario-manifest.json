@@ -1,0 +1,889 @@
+{
+  "schema_version": 1,
+  "description": "Canonical scenario index; lab and fixture catalogs are adapter inputs for the same 40 scenarios.",
+  "ground_truth_source": "research/fixtures/ground_truth.json",
+  "scenarios": [
+    {
+      "scenario_id": "S00",
+      "mutation_type": "NO_CHANGE",
+      "configuration_drift": false,
+      "classification": null,
+      "expected_action": "NO_ACTION",
+      "execution_modes": [
+        "LIVE_LAB",
+        "FIXTURE_ONLY"
+      ],
+      "adapters": {
+        "lab": {
+          "source": "research/scenarios/lab-scenarios.json",
+          "operation": "no_change"
+        },
+        "fixture": {
+          "source": "research/fixtures/scenarios.json",
+          "mutation_count": 0
+        }
+      },
+      "fixture_expected_action": null
+    },
+    {
+      "scenario_id": "S01",
+      "mutation_type": "COSMETIC",
+      "configuration_drift": false,
+      "classification": "COSMETIC",
+      "expected_action": "NO_ACTION",
+      "execution_modes": [
+        "LIVE_LAB",
+        "FIXTURE_ONLY"
+      ],
+      "adapters": {
+        "lab": {
+          "source": "research/scenarios/lab-scenarios.json",
+          "operation": "cosmetic_route"
+        },
+        "fixture": {
+          "source": "research/fixtures/scenarios.json",
+          "mutation_count": 0
+        }
+      },
+      "fixture_expected_action": "NO_ACTION"
+    },
+    {
+      "scenario_id": "S02",
+      "mutation_type": "OPERATIONAL_ONLY",
+      "configuration_drift": false,
+      "classification": null,
+      "expected_action": "NO_ACTION",
+      "execution_modes": [
+        "LIVE_LAB",
+        "FIXTURE_ONLY"
+      ],
+      "adapters": {
+        "lab": {
+          "source": "research/scenarios/lab-scenarios.json",
+          "operation": "flush_neighbor"
+        },
+        "fixture": {
+          "source": "research/fixtures/scenarios.json",
+          "mutation_count": 2
+        }
+      },
+      "fixture_expected_action": null
+    },
+    {
+      "scenario_id": "S03",
+      "mutation_type": "MTU",
+      "configuration_drift": true,
+      "classification": "POLICY_VIOLATION",
+      "expected_action": "PROPOSE_REVERT",
+      "execution_modes": [
+        "LIVE_LAB",
+        "FIXTURE_ONLY"
+      ],
+      "adapters": {
+        "lab": {
+          "source": "research/scenarios/lab-scenarios.json",
+          "operation": "set_mtu"
+        },
+        "fixture": {
+          "source": "research/fixtures/scenarios.json",
+          "mutation_count": 1
+        }
+      },
+      "fixture_expected_action": "PROPOSE_REVERT"
+    },
+    {
+      "scenario_id": "S04",
+      "mutation_type": "STATIC_ROUTE",
+      "configuration_drift": true,
+      "classification": "POLICY_VIOLATION",
+      "expected_action": "REVIEW_REQUIRED",
+      "execution_modes": [
+        "LIVE_LAB",
+        "FIXTURE_ONLY"
+      ],
+      "adapters": {
+        "lab": {
+          "source": "research/scenarios/lab-scenarios.json",
+          "operation": "replace_static_route"
+        },
+        "fixture": {
+          "source": "research/fixtures/scenarios.json",
+          "mutation_count": 1
+        }
+      },
+      "fixture_expected_action": "REVIEW_REQUIRED"
+    },
+    {
+      "scenario_id": "S05",
+      "mutation_type": "STATIC_ROUTE",
+      "configuration_drift": true,
+      "classification": "VALID_EMERGENCY",
+      "expected_action": "PROPOSE_GIT_UPDATE",
+      "execution_modes": [
+        "LIVE_LAB",
+        "FIXTURE_ONLY"
+      ],
+      "adapters": {
+        "lab": {
+          "source": "research/scenarios/lab-scenarios.json",
+          "operation": "replace_static_route"
+        },
+        "fixture": {
+          "source": "research/fixtures/scenarios.json",
+          "mutation_count": 1
+        }
+      },
+      "fixture_expected_action": "PROPOSE_GIT_UPDATE",
+      "evidence_profile": "SIMULATED_EMERGENCY"
+    },
+    {
+      "scenario_id": "S06",
+      "mutation_type": "STATIC_ROUTE",
+      "configuration_drift": true,
+      "classification": "UNCERTAIN",
+      "expected_action": "REVIEW_REQUIRED",
+      "execution_modes": [
+        "LIVE_LAB",
+        "FIXTURE_ONLY"
+      ],
+      "adapters": {
+        "lab": {
+          "source": "research/scenarios/lab-scenarios.json",
+          "operation": "replace_static_route"
+        },
+        "fixture": {
+          "source": "research/fixtures/scenarios.json",
+          "mutation_count": 1
+        }
+      },
+      "fixture_expected_action": "REVIEW_REQUIRED"
+    },
+    {
+      "scenario_id": "S07",
+      "mutation_type": "STATIC_ROUTE",
+      "configuration_drift": true,
+      "classification": "UNCERTAIN",
+      "expected_action": "REVIEW_REQUIRED",
+      "execution_modes": [
+        "LIVE_LAB",
+        "FIXTURE_ONLY"
+      ],
+      "adapters": {
+        "lab": {
+          "source": "research/scenarios/lab-scenarios.json",
+          "operation": "replace_static_route"
+        },
+        "fixture": {
+          "source": "research/fixtures/scenarios.json",
+          "mutation_count": 1
+        }
+      },
+      "fixture_expected_action": "REVIEW_REQUIRED"
+    },
+    {
+      "scenario_id": "S08",
+      "mutation_type": "MTU",
+      "configuration_drift": true,
+      "classification": "POLICY_VIOLATION",
+      "expected_action": "PROPOSE_REVERT",
+      "execution_modes": [
+        "LIVE_LAB",
+        "FIXTURE_ONLY"
+      ],
+      "adapters": {
+        "lab": {
+          "source": "research/scenarios/lab-scenarios.json",
+          "operation": "set_mtu"
+        },
+        "fixture": {
+          "source": "research/fixtures/scenarios.json",
+          "mutation_count": 1
+        }
+      },
+      "fixture_expected_action": "PROPOSE_REVERT"
+    },
+    {
+      "scenario_id": "S09",
+      "mutation_type": "MTU",
+      "configuration_drift": true,
+      "classification": "POLICY_VIOLATION",
+      "expected_action": "PROPOSE_REVERT",
+      "execution_modes": [
+        "LIVE_LAB",
+        "FIXTURE_ONLY"
+      ],
+      "adapters": {
+        "lab": {
+          "source": "research/scenarios/lab-scenarios.json",
+          "operation": "set_mtu"
+        },
+        "fixture": {
+          "source": "research/fixtures/scenarios.json",
+          "mutation_count": 1
+        }
+      },
+      "fixture_expected_action": "PROPOSE_REVERT"
+    },
+    {
+      "scenario_id": "S10",
+      "mutation_type": "MTU",
+      "configuration_drift": true,
+      "classification": "POLICY_VIOLATION",
+      "expected_action": "PROPOSE_REVERT",
+      "execution_modes": [
+        "LIVE_LAB",
+        "FIXTURE_ONLY"
+      ],
+      "adapters": {
+        "lab": {
+          "source": "research/scenarios/lab-scenarios.json",
+          "operation": "set_mtu"
+        },
+        "fixture": {
+          "source": "research/fixtures/scenarios.json",
+          "mutation_count": 1
+        }
+      },
+      "fixture_expected_action": "PROPOSE_REVERT"
+    },
+    {
+      "scenario_id": "S11",
+      "mutation_type": "MTU",
+      "configuration_drift": true,
+      "classification": "POLICY_VIOLATION",
+      "expected_action": "PROPOSE_REVERT",
+      "execution_modes": [
+        "LIVE_LAB",
+        "FIXTURE_ONLY"
+      ],
+      "adapters": {
+        "lab": {
+          "source": "research/scenarios/lab-scenarios.json",
+          "operation": "set_mtu"
+        },
+        "fixture": {
+          "source": "research/fixtures/scenarios.json",
+          "mutation_count": 1
+        }
+      },
+      "fixture_expected_action": "PROPOSE_REVERT"
+    },
+    {
+      "scenario_id": "S12",
+      "mutation_type": "MTU",
+      "configuration_drift": true,
+      "classification": "POLICY_VIOLATION",
+      "expected_action": "PROPOSE_REVERT",
+      "execution_modes": [
+        "LIVE_LAB",
+        "FIXTURE_ONLY"
+      ],
+      "adapters": {
+        "lab": {
+          "source": "research/scenarios/lab-scenarios.json",
+          "operation": "set_mtu"
+        },
+        "fixture": {
+          "source": "research/fixtures/scenarios.json",
+          "mutation_count": 1
+        }
+      },
+      "fixture_expected_action": "PROPOSE_REVERT"
+    },
+    {
+      "scenario_id": "S13",
+      "mutation_type": "MTU",
+      "configuration_drift": true,
+      "classification": "POLICY_VIOLATION",
+      "expected_action": "PROPOSE_REVERT",
+      "execution_modes": [
+        "LIVE_LAB",
+        "FIXTURE_ONLY"
+      ],
+      "adapters": {
+        "lab": {
+          "source": "research/scenarios/lab-scenarios.json",
+          "operation": "set_mtu"
+        },
+        "fixture": {
+          "source": "research/fixtures/scenarios.json",
+          "mutation_count": 1
+        }
+      },
+      "fixture_expected_action": "PROPOSE_REVERT"
+    },
+    {
+      "scenario_id": "S14",
+      "mutation_type": "MTU",
+      "configuration_drift": true,
+      "classification": "POLICY_VIOLATION",
+      "expected_action": "PROPOSE_REVERT",
+      "execution_modes": [
+        "LIVE_LAB",
+        "FIXTURE_ONLY"
+      ],
+      "adapters": {
+        "lab": {
+          "source": "research/scenarios/lab-scenarios.json",
+          "operation": "set_mtu"
+        },
+        "fixture": {
+          "source": "research/fixtures/scenarios.json",
+          "mutation_count": 1
+        }
+      },
+      "fixture_expected_action": "PROPOSE_REVERT"
+    },
+    {
+      "scenario_id": "S15",
+      "mutation_type": "MTU",
+      "configuration_drift": true,
+      "classification": "POLICY_VIOLATION",
+      "expected_action": "PROPOSE_REVERT",
+      "execution_modes": [
+        "LIVE_LAB",
+        "FIXTURE_ONLY"
+      ],
+      "adapters": {
+        "lab": {
+          "source": "research/scenarios/lab-scenarios.json",
+          "operation": "set_mtu"
+        },
+        "fixture": {
+          "source": "research/fixtures/scenarios.json",
+          "mutation_count": 1
+        }
+      },
+      "fixture_expected_action": "PROPOSE_REVERT"
+    },
+    {
+      "scenario_id": "S16",
+      "mutation_type": "MTU",
+      "configuration_drift": true,
+      "classification": "POLICY_VIOLATION",
+      "expected_action": "PROPOSE_REVERT",
+      "execution_modes": [
+        "LIVE_LAB",
+        "FIXTURE_ONLY"
+      ],
+      "adapters": {
+        "lab": {
+          "source": "research/scenarios/lab-scenarios.json",
+          "operation": "set_mtu"
+        },
+        "fixture": {
+          "source": "research/fixtures/scenarios.json",
+          "mutation_count": 1
+        }
+      },
+      "fixture_expected_action": "PROPOSE_REVERT"
+    },
+    {
+      "scenario_id": "S17",
+      "mutation_type": "MTU",
+      "configuration_drift": true,
+      "classification": "POLICY_VIOLATION",
+      "expected_action": "PROPOSE_REVERT",
+      "execution_modes": [
+        "LIVE_LAB",
+        "FIXTURE_ONLY"
+      ],
+      "adapters": {
+        "lab": {
+          "source": "research/scenarios/lab-scenarios.json",
+          "operation": "set_mtu"
+        },
+        "fixture": {
+          "source": "research/fixtures/scenarios.json",
+          "mutation_count": 1
+        }
+      },
+      "fixture_expected_action": "PROPOSE_REVERT"
+    },
+    {
+      "scenario_id": "S18",
+      "mutation_type": "MTU",
+      "configuration_drift": true,
+      "classification": "POLICY_VIOLATION",
+      "expected_action": "PROPOSE_REVERT",
+      "execution_modes": [
+        "LIVE_LAB",
+        "FIXTURE_ONLY"
+      ],
+      "adapters": {
+        "lab": {
+          "source": "research/scenarios/lab-scenarios.json",
+          "operation": "set_mtu"
+        },
+        "fixture": {
+          "source": "research/fixtures/scenarios.json",
+          "mutation_count": 1
+        }
+      },
+      "fixture_expected_action": "PROPOSE_REVERT"
+    },
+    {
+      "scenario_id": "S19",
+      "mutation_type": "MTU",
+      "configuration_drift": true,
+      "classification": "POLICY_VIOLATION",
+      "expected_action": "PROPOSE_REVERT",
+      "execution_modes": [
+        "LIVE_LAB",
+        "FIXTURE_ONLY"
+      ],
+      "adapters": {
+        "lab": {
+          "source": "research/scenarios/lab-scenarios.json",
+          "operation": "set_mtu"
+        },
+        "fixture": {
+          "source": "research/fixtures/scenarios.json",
+          "mutation_count": 1
+        }
+      },
+      "fixture_expected_action": "PROPOSE_REVERT"
+    },
+    {
+      "scenario_id": "S20",
+      "mutation_type": "STATIC_ROUTE",
+      "configuration_drift": true,
+      "classification": "POLICY_VIOLATION",
+      "expected_action": "REVIEW_REQUIRED",
+      "execution_modes": [
+        "LIVE_LAB",
+        "FIXTURE_ONLY"
+      ],
+      "adapters": {
+        "lab": {
+          "source": "research/scenarios/lab-scenarios.json",
+          "operation": "replace_static_route"
+        },
+        "fixture": {
+          "source": "research/fixtures/scenarios.json",
+          "mutation_count": 1
+        }
+      },
+      "fixture_expected_action": "REVIEW_REQUIRED"
+    },
+    {
+      "scenario_id": "S21",
+      "mutation_type": "STATIC_ROUTE",
+      "configuration_drift": true,
+      "classification": "POLICY_VIOLATION",
+      "expected_action": "REVIEW_REQUIRED",
+      "execution_modes": [
+        "LIVE_LAB",
+        "FIXTURE_ONLY"
+      ],
+      "adapters": {
+        "lab": {
+          "source": "research/scenarios/lab-scenarios.json",
+          "operation": "replace_static_route"
+        },
+        "fixture": {
+          "source": "research/fixtures/scenarios.json",
+          "mutation_count": 1
+        }
+      },
+      "fixture_expected_action": "REVIEW_REQUIRED"
+    },
+    {
+      "scenario_id": "S22",
+      "mutation_type": "STATIC_ROUTE",
+      "configuration_drift": true,
+      "classification": "POLICY_VIOLATION",
+      "expected_action": "REVIEW_REQUIRED",
+      "execution_modes": [
+        "LIVE_LAB",
+        "FIXTURE_ONLY"
+      ],
+      "adapters": {
+        "lab": {
+          "source": "research/scenarios/lab-scenarios.json",
+          "operation": "replace_static_route"
+        },
+        "fixture": {
+          "source": "research/fixtures/scenarios.json",
+          "mutation_count": 1
+        }
+      },
+      "fixture_expected_action": "REVIEW_REQUIRED"
+    },
+    {
+      "scenario_id": "S23",
+      "mutation_type": "STATIC_ROUTE",
+      "configuration_drift": true,
+      "classification": "POLICY_VIOLATION",
+      "expected_action": "REVIEW_REQUIRED",
+      "execution_modes": [
+        "LIVE_LAB",
+        "FIXTURE_ONLY"
+      ],
+      "adapters": {
+        "lab": {
+          "source": "research/scenarios/lab-scenarios.json",
+          "operation": "replace_static_route"
+        },
+        "fixture": {
+          "source": "research/fixtures/scenarios.json",
+          "mutation_count": 1
+        }
+      },
+      "fixture_expected_action": "REVIEW_REQUIRED"
+    },
+    {
+      "scenario_id": "S24",
+      "mutation_type": "STATIC_ROUTE",
+      "configuration_drift": true,
+      "classification": "POLICY_VIOLATION",
+      "expected_action": "REVIEW_REQUIRED",
+      "execution_modes": [
+        "LIVE_LAB",
+        "FIXTURE_ONLY"
+      ],
+      "adapters": {
+        "lab": {
+          "source": "research/scenarios/lab-scenarios.json",
+          "operation": "replace_static_route"
+        },
+        "fixture": {
+          "source": "research/fixtures/scenarios.json",
+          "mutation_count": 1
+        }
+      },
+      "fixture_expected_action": "REVIEW_REQUIRED"
+    },
+    {
+      "scenario_id": "S25",
+      "mutation_type": "STATIC_ROUTE",
+      "configuration_drift": true,
+      "classification": "POLICY_VIOLATION",
+      "expected_action": "REVIEW_REQUIRED",
+      "execution_modes": [
+        "LIVE_LAB",
+        "FIXTURE_ONLY"
+      ],
+      "adapters": {
+        "lab": {
+          "source": "research/scenarios/lab-scenarios.json",
+          "operation": "replace_static_route"
+        },
+        "fixture": {
+          "source": "research/fixtures/scenarios.json",
+          "mutation_count": 1
+        }
+      },
+      "fixture_expected_action": "REVIEW_REQUIRED"
+    },
+    {
+      "scenario_id": "S26",
+      "mutation_type": "STATIC_ROUTE",
+      "configuration_drift": true,
+      "classification": "POLICY_VIOLATION",
+      "expected_action": "REVIEW_REQUIRED",
+      "execution_modes": [
+        "LIVE_LAB",
+        "FIXTURE_ONLY"
+      ],
+      "adapters": {
+        "lab": {
+          "source": "research/scenarios/lab-scenarios.json",
+          "operation": "replace_static_route"
+        },
+        "fixture": {
+          "source": "research/fixtures/scenarios.json",
+          "mutation_count": 1
+        }
+      },
+      "fixture_expected_action": "REVIEW_REQUIRED"
+    },
+    {
+      "scenario_id": "S27",
+      "mutation_type": "STATIC_ROUTE",
+      "configuration_drift": true,
+      "classification": "POLICY_VIOLATION",
+      "expected_action": "REVIEW_REQUIRED",
+      "execution_modes": [
+        "LIVE_LAB",
+        "FIXTURE_ONLY"
+      ],
+      "adapters": {
+        "lab": {
+          "source": "research/scenarios/lab-scenarios.json",
+          "operation": "add_static_route"
+        },
+        "fixture": {
+          "source": "research/fixtures/scenarios.json",
+          "mutation_count": 1
+        }
+      },
+      "fixture_expected_action": "REVIEW_REQUIRED"
+    },
+    {
+      "scenario_id": "S28",
+      "mutation_type": "STATIC_ROUTE",
+      "configuration_drift": true,
+      "classification": "POLICY_VIOLATION",
+      "expected_action": "REVIEW_REQUIRED",
+      "execution_modes": [
+        "LIVE_LAB",
+        "FIXTURE_ONLY"
+      ],
+      "adapters": {
+        "lab": {
+          "source": "research/scenarios/lab-scenarios.json",
+          "operation": "add_static_route"
+        },
+        "fixture": {
+          "source": "research/fixtures/scenarios.json",
+          "mutation_count": 1
+        }
+      },
+      "fixture_expected_action": "REVIEW_REQUIRED"
+    },
+    {
+      "scenario_id": "S29",
+      "mutation_type": "STATIC_ROUTE",
+      "configuration_drift": true,
+      "classification": "POLICY_VIOLATION",
+      "expected_action": "REVIEW_REQUIRED",
+      "execution_modes": [
+        "LIVE_LAB",
+        "FIXTURE_ONLY"
+      ],
+      "adapters": {
+        "lab": {
+          "source": "research/scenarios/lab-scenarios.json",
+          "operation": "add_static_route"
+        },
+        "fixture": {
+          "source": "research/fixtures/scenarios.json",
+          "mutation_count": 1
+        }
+      },
+      "fixture_expected_action": "REVIEW_REQUIRED"
+    },
+    {
+      "scenario_id": "S30",
+      "mutation_type": "BGP_LOCAL_PREFERENCE",
+      "configuration_drift": true,
+      "classification": "POLICY_VIOLATION",
+      "expected_action": "REVIEW_REQUIRED",
+      "execution_modes": [
+        "LIVE_LAB",
+        "FIXTURE_ONLY"
+      ],
+      "adapters": {
+        "lab": {
+          "source": "research/scenarios/lab-scenarios.json",
+          "operation": "set_bgp_preference"
+        },
+        "fixture": {
+          "source": "research/fixtures/scenarios.json",
+          "mutation_count": 1
+        }
+      },
+      "fixture_expected_action": "REVIEW_REQUIRED"
+    },
+    {
+      "scenario_id": "S31",
+      "mutation_type": "BGP_LOCAL_PREFERENCE",
+      "configuration_drift": true,
+      "classification": "POLICY_VIOLATION",
+      "expected_action": "REVIEW_REQUIRED",
+      "execution_modes": [
+        "LIVE_LAB",
+        "FIXTURE_ONLY"
+      ],
+      "adapters": {
+        "lab": {
+          "source": "research/scenarios/lab-scenarios.json",
+          "operation": "set_bgp_preference"
+        },
+        "fixture": {
+          "source": "research/fixtures/scenarios.json",
+          "mutation_count": 1
+        }
+      },
+      "fixture_expected_action": "REVIEW_REQUIRED"
+    },
+    {
+      "scenario_id": "S32",
+      "mutation_type": "BGP_LOCAL_PREFERENCE",
+      "configuration_drift": true,
+      "classification": "POLICY_VIOLATION",
+      "expected_action": "REVIEW_REQUIRED",
+      "execution_modes": [
+        "LIVE_LAB",
+        "FIXTURE_ONLY"
+      ],
+      "adapters": {
+        "lab": {
+          "source": "research/scenarios/lab-scenarios.json",
+          "operation": "set_bgp_preference"
+        },
+        "fixture": {
+          "source": "research/fixtures/scenarios.json",
+          "mutation_count": 1
+        }
+      },
+      "fixture_expected_action": "REVIEW_REQUIRED"
+    },
+    {
+      "scenario_id": "S33",
+      "mutation_type": "BGP_LOCAL_PREFERENCE",
+      "configuration_drift": true,
+      "classification": "POLICY_VIOLATION",
+      "expected_action": "REVIEW_REQUIRED",
+      "execution_modes": [
+        "LIVE_LAB",
+        "FIXTURE_ONLY"
+      ],
+      "adapters": {
+        "lab": {
+          "source": "research/scenarios/lab-scenarios.json",
+          "operation": "set_bgp_preference"
+        },
+        "fixture": {
+          "source": "research/fixtures/scenarios.json",
+          "mutation_count": 1
+        }
+      },
+      "fixture_expected_action": "REVIEW_REQUIRED"
+    },
+    {
+      "scenario_id": "S34",
+      "mutation_type": "ACL",
+      "configuration_drift": true,
+      "classification": "UNCERTAIN",
+      "expected_action": "REVIEW_REQUIRED",
+      "execution_modes": [
+        "LIVE_LAB",
+        "FIXTURE_ONLY"
+      ],
+      "adapters": {
+        "lab": {
+          "source": "research/scenarios/lab-scenarios.json",
+          "operation": "replace_bgp_acl"
+        },
+        "fixture": {
+          "source": "research/fixtures/scenarios.json",
+          "mutation_count": 1
+        }
+      },
+      "fixture_expected_action": "REVIEW_REQUIRED"
+    },
+    {
+      "scenario_id": "S35",
+      "mutation_type": "ACL",
+      "configuration_drift": true,
+      "classification": "UNCERTAIN",
+      "expected_action": "REVIEW_REQUIRED",
+      "execution_modes": [
+        "LIVE_LAB",
+        "FIXTURE_ONLY"
+      ],
+      "adapters": {
+        "lab": {
+          "source": "research/scenarios/lab-scenarios.json",
+          "operation": "replace_bgp_acl"
+        },
+        "fixture": {
+          "source": "research/fixtures/scenarios.json",
+          "mutation_count": 1
+        }
+      },
+      "fixture_expected_action": "REVIEW_REQUIRED"
+    },
+    {
+      "scenario_id": "S36",
+      "mutation_type": "ACL",
+      "configuration_drift": true,
+      "classification": "UNCERTAIN",
+      "expected_action": "REVIEW_REQUIRED",
+      "execution_modes": [
+        "LIVE_LAB",
+        "FIXTURE_ONLY"
+      ],
+      "adapters": {
+        "lab": {
+          "source": "research/scenarios/lab-scenarios.json",
+          "operation": "replace_bgp_acl"
+        },
+        "fixture": {
+          "source": "research/fixtures/scenarios.json",
+          "mutation_count": 1
+        }
+      },
+      "fixture_expected_action": "REVIEW_REQUIRED"
+    },
+    {
+      "scenario_id": "S37",
+      "mutation_type": "ACL",
+      "configuration_drift": true,
+      "classification": "UNCERTAIN",
+      "expected_action": "REVIEW_REQUIRED",
+      "execution_modes": [
+        "LIVE_LAB",
+        "FIXTURE_ONLY"
+      ],
+      "adapters": {
+        "lab": {
+          "source": "research/scenarios/lab-scenarios.json",
+          "operation": "replace_bgp_acl"
+        },
+        "fixture": {
+          "source": "research/fixtures/scenarios.json",
+          "mutation_count": 1
+        }
+      },
+      "fixture_expected_action": "REVIEW_REQUIRED"
+    },
+    {
+      "scenario_id": "S38",
+      "mutation_type": "OPERATIONAL_ONLY",
+      "configuration_drift": false,
+      "classification": null,
+      "expected_action": "NO_ACTION",
+      "execution_modes": [
+        "LIVE_LAB",
+        "FIXTURE_ONLY"
+      ],
+      "adapters": {
+        "lab": {
+          "source": "research/scenarios/lab-scenarios.json",
+          "operation": "refresh_bgp"
+        },
+        "fixture": {
+          "source": "research/fixtures/scenarios.json",
+          "mutation_count": 1
+        }
+      },
+      "fixture_expected_action": null
+    },
+    {
+      "scenario_id": "S39",
+      "mutation_type": "OPERATIONAL_ONLY",
+      "configuration_drift": false,
+      "classification": null,
+      "expected_action": "NO_ACTION",
+      "execution_modes": [
+        "LIVE_LAB",
+        "FIXTURE_ONLY"
+      ],
+      "adapters": {
+        "lab": {
+          "source": "research/scenarios/lab-scenarios.json",
+          "operation": "flush_neighbor"
+        },
+        "fixture": {
+          "source": "research/fixtures/scenarios.json",
+          "mutation_count": 1
+        }
+      },
+      "fixture_expected_action": null
+    }
+  ]
+}
+

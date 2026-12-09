@@ -14,9 +14,13 @@ import yaml
 from .collector import DockerExecRunner, collect_live_state, monitored_acl_interfaces
 from .graph import intended_state, validate_snapshot, analyze_relationships
 from .detector import format_report, report
-from .experiments import (RuleClassifier, replay_fixtures, replay_decisions, run_smoke, run_with_temporary_route, run_lab_batch,
-                          run_bgp_path_check)
-from .remediation import OllamaClassifier, run_pipeline
+from .decision import RuleClassifier
+from .evaluation.fixture_replay import replay_fixtures, replay_decisions
+from .lab.bgp_path import run_bgp_path_check
+from .lab.smoke import run_smoke
+from .lab.temporary_route import run_with_temporary_route
+from .lab.batch import run_lab_batch
+from .decision.engine import OllamaClassifier, run_pipeline
 
 
 def load_baseline(path: str | Path) -> dict[str, Any]:
@@ -43,28 +47,28 @@ def build_parser() -> argparse.ArgumentParser:
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     collect = subparsers.add_parser("collect", help="collect live FRR state as JSON")
-    collect.add_argument("--baseline", default="intent/baseline.yml")
+    collect.add_argument("--baseline", default="intent/ring-6-baseline.yml")
     collect.add_argument("--output", default="artifacts/live_state.json")
     collect.add_argument("--container-prefix", default="clab-drift-detection-tubes")
     collect.add_argument("--wsl-distro", help="WSL distro whose Docker Engine should be used on Windows")
 
     detect = subparsers.add_parser("detect", help="compare a snapshot with intent")
-    detect.add_argument("--baseline", default="intent/baseline.yml")
+    detect.add_argument("--baseline", default="intent/ring-6-baseline.yml")
     detect.add_argument("--observed", default="artifacts/live_state.json")
     detect.add_argument("--output", help="optional path for the JSON report")
     detect.add_argument("--format", choices=("text", "json"), default="text")
 
     analyze = subparsers.add_parser("analyze", help="analyze configuration relationships and optional ACL test flows")
-    analyze.add_argument("--baseline", default="intent/baseline.yml")
+    analyze.add_argument("--baseline", default="intent/ring-6-baseline.yml")
     analyze.add_argument("--observed", default="artifacts/live_state.json")
     analyze.add_argument("--output")
     analyze.add_argument("--acl-test-flows", help="JSON list of device, acl, and source mappings")
     analyze.add_argument("--traffic-test-flows", help="JSON list of device, interface, source, destination, protocol mappings")
 
     recommend = subparsers.add_parser("recommend", help="classify a snapshot and produce a dry-run proposal")
-    recommend.add_argument("--baseline", default="intent/baseline.yml")
+    recommend.add_argument("--baseline", default="intent/ring-6-baseline.yml")
     recommend.add_argument("--observed", required=True)
-    recommend.add_argument("--policy", default="experiments/policy.yml")
+    recommend.add_argument("--policy", default="research/policies/policy-ring-6.yml")
     recommend.add_argument("--evidence", required=True, help="JSON evidence map or decision context containing evidence")
     recommend.add_argument("--scenario-id", required=True)
     recommend.add_argument("--device", required=True)
@@ -85,9 +89,9 @@ def build_parser() -> argparse.ArgumentParser:
     decisions.add_argument('--output', required=True)
 
     smoke = subparsers.add_parser("smoke", help="inject/reset one bounded route on the existing testbed")
-    smoke.add_argument("--baseline", default="intent/baseline.yml")
-    smoke.add_argument("--policy", default="experiments/policy.yml")
-    smoke.add_argument("--scenario", default="experiments/static-route-add.json")
+    smoke.add_argument("--baseline", default="intent/ring-6-baseline.yml")
+    smoke.add_argument("--policy", default="research/policies/policy-ring-6.yml")
+    smoke.add_argument("--scenario", default="research/scenarios/smoke/static-route-add.json")
     smoke.add_argument("--scenario-id", help="select one scenario by ID from a JSON list")
     smoke.add_argument("--container-prefix", default="clab-drift-detection-tubes")
     smoke.add_argument("--wsl-distro", help="WSL distro whose Docker Engine should be used on Windows")
@@ -95,15 +99,15 @@ def build_parser() -> argparse.ArgumentParser:
     smoke.add_argument("--apply-scenario", action="store_true", help="allow temporary lab injection and cleanup; proposal stays dry-run")
     smoke.add_argument("--output", required=True, help="new artifact directory")
     batch = subparsers.add_parser('lab-batch', help='run the complete 40-case inventory on both project labs')
-    batch.add_argument('--scenarios', default='experiments/lab-scenarios.json')
+    batch.add_argument('--scenarios', default='research/scenarios/lab-scenarios.json')
     batch.add_argument('--repetitions-per-topology', type=int, default=5)
     batch.add_argument('--scenario-id', action='append', help='run only these IDs for a small pilot')
     batch.add_argument('--backend', choices=('rules', 'ollama'), default='ollama')
     batch.add_argument('--apply-scenario', action='store_true')
     batch.add_argument('--output', required=True)
     bgp_path = subparsers.add_parser('bgp-path-check', help='temporarily verify BGP path selection on the project lab')
-    bgp_path.add_argument('--baseline', default='intent/baseline.yml')
-    bgp_path.add_argument('--policy', default='experiments/policy.yml')
+    bgp_path.add_argument('--baseline', default='intent/ring-6-baseline.yml')
+    bgp_path.add_argument('--policy', default='research/policies/policy-ring-6.yml')
     bgp_path.add_argument('--container-prefix', default='clab-drift-detection-tubes')
     bgp_path.add_argument('--wsl-distro')
     bgp_path.add_argument('--apply-scenario', action='store_true')
@@ -130,8 +134,8 @@ def main(argv: list[str] | None = None) -> int:
                 if {item['scenario_id'] for item in scenarios} != selected:
                     raise ValueError('one or more selected scenario IDs are missing')
             topologies = []
-            for baseline_path, policy_path in [('intent/baseline.yml', 'experiments/policy.yml'),
-                                                ('intent/baseline-extra.yml', 'experiments/policy-extra.yml')]:
+            for baseline_path, policy_path in [('intent/ring-6-baseline.yml', 'research/policies/policy-ring-6.yml'),
+                                                ('intent/ring-6-plus-r1-r4-baseline.yml', 'research/policies/policy-ring-6-plus-r1-r4.yml')]:
                 policy = load_yaml(policy_path)
                 topologies.append({'baseline': load_baseline(baseline_path),
                     'baseline_text': Path(baseline_path).read_text(encoding='utf-8'),
@@ -139,7 +143,10 @@ def main(argv: list[str] | None = None) -> int:
                     'runner': DockerExecRunner('clab-' + policy['lab_name'])})
             classifier = RuleClassifier() if args.backend == 'rules' else OllamaClassifier(args.model, args.ollama_url, args.timeout)
             result = run_lab_batch(scenarios, topologies, classifier, args.output,
-                                   repetitions=args.repetitions_per_topology, require_complete=not bool(args.scenario_id))
+                                   repetitions=args.repetitions_per_topology,
+                                   require_complete=not bool(args.scenario_id),
+                                   smoke_runner=run_smoke,
+                                   temporary_route_runner=run_with_temporary_route)
             print(json.dumps(result, indent=2))
             return 0
         if args.command in {"replay", "replay-decisions"}:
@@ -193,7 +200,8 @@ def main(argv: list[str] | None = None) -> int:
             classifier = OllamaClassifier(args.model, args.ollama_url, args.timeout)
             if 'baseline_route' in scenario:
                 result = run_with_temporary_route(baseline, policy, scenario, runner, classifier, args.output,
-                                                  repetitions=args.repetitions, baseline_path=args.baseline)
+                                                  repetitions=args.repetitions, baseline_path=args.baseline,
+                                                  smoke_runner=run_smoke)
             else:
                 result = run_smoke(baseline, Path(args.baseline).read_text(encoding="utf-8"),
                     policy, scenario, runner, classifier, args.output,
